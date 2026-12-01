@@ -165,13 +165,13 @@ usagers;sexe;1;501749;6;Masculin;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Noti
 usagers;sexe;2;232777;6;Feminin;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Female;Corrige : traduction ONISR erronee
 usagers;sexe;-1;10632;4;Non renseigne;CODE_A_INTERPRETER;VALIDE_REUNION;Decision reunion WP2 (cf. codes_manquants.csv);2021-2024;"-1 absent de la notice pour cette variable ; present en 2021-2024 ; usagers en fuite ajoutes depuis 2021 (notice p.1)";Not specified;
 usagers;trajet;5;273528;6;Promenade - loisirs;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Walking - leisure;
-usagers;trajet;0;194800;6;Non renseigne;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Not specified;
+usagers;trajet;0;194800;6;Non renseigne;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Not specified (code 0);Differencie de trajet -1 pour eviter deux modalites au meme libelle dans les dashboards
 usagers;trajet;1;97834;6;Domicile - travail;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Home - work;
 usagers;trajet;4;67677;6;Utilisation professionnelle;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Professional use;
 usagers;trajet;9;59731;6;Autre;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Other;
 usagers;trajet;3;23340;6;Courses - achats;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Shopping;
 usagers;trajet;2;16223;6;Domicile - ecole;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Home - school;
-usagers;trajet;-1;12025;6;Non renseigne;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Not specified;
+usagers;trajet;-1;12025;6;Non renseigne;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;;Not specified (code -1);Differencie de trajet 0 pour eviter deux modalites au meme libelle dans les dashboards
 vehicules;catv;7;329344;6;Voiture de tourisme seule;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;"La notice ecrit le code sur 2 chiffres (00, 01...) ; les fichiers ecrivent 0, 1...";Passenger car;Clarifie : libelle ONISR peu clair
 vehicules;catv;33;44871;6;Motocyclette de plus de 125 cm3;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;"La notice ecrit le code sur 2 chiffres (00, 01...) ; les fichiers ecrivent 0, 1...";Motorcycle over 125 cm3;
 vehicules;catv;10;39508;6;Vehicule utilitaire;CODE_A_INTERPRETER;ONISR_DOCUMENTE;ONISR - Notice BAAC 21/10/2025;2019-2024;"La notice ecrit le code sur 2 chiffres (00, 01...) ; les fichiers ecrivent 0, 1...";Light commercial vehicle (1.5 to 3.5 t);Clarifie : libelle ONISR peu clair

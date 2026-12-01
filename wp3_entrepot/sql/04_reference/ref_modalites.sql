@@ -17,5 +17,9 @@ CREATE TABLE entrepot.ref_modalites (
     remarque TEXT,
     label_en TEXT NOT NULL,
     note_traduction TEXT,
-    PRIMARY KEY (variable, code)
+    PRIMARY KEY (variable, code),
+    CONSTRAINT ck_ref_modalites_label_en CHECK (TRIM(label_en) <> ''),
+    CONSTRAINT ck_ref_modalites_famille CHECK (
+        famille IN ('caracteristiques', 'lieux', 'usagers', 'vehicules')
+    )
 );
