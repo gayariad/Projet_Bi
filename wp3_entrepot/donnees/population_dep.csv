@@ -1,0 +1,607 @@
+dep;libelle_dep;reg;libelle_region;annee;population;statut
+01;Ain;84;Auvergne-Rhône-Alpes;2019;652432;definitif
+02;Aisne;32;Hauts-de-France;2019;531345;definitif
+03;Allier;84;Auvergne-Rhône-Alpes;2019;335975;definitif
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2019;164308;definitif
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2019;141220;definitif
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2019;1094283;definitif
+07;Ardèche;84;Auvergne-Rhône-Alpes;2019;328278;definitif
+08;Ardennes;44;Grand Est;2019;270582;definitif
+09;Ariège;76;Occitanie;2019;153287;definitif
+10;Aube;44;Grand Est;2019;310242;definitif
+11;Aude;76;Occitanie;2019;374070;definitif
+12;Aveyron;76;Occitanie;2019;279595;definitif
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2019;2043110;definitif
+14;Calvados;28;Normandie;2019;694905;definitif
+15;Cantal;84;Auvergne-Rhône-Alpes;2019;144692;definitif
+16;Charente;75;Nouvelle-Aquitaine;2019;352015;definitif
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2019;651358;definitif
+18;Cher;24;Centre-Val de Loire;2019;302306;definitif
+19;Corrèze;75;Nouvelle-Aquitaine;2019;240073;definitif
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2019;534124;definitif
+22;Côtes-d'Armor;53;Bretagne;2019;600582;definitif
+23;Creuse;75;Nouvelle-Aquitaine;2019;116617;definitif
+24;Dordogne;75;Nouvelle-Aquitaine;2019;413223;definitif
+25;Doubs;27;Bourgogne-Franche-Comté;2019;543974;definitif
+26;Drôme;84;Auvergne-Rhône-Alpes;2019;516762;definitif
+27;Eure;28;Normandie;2019;599507;definitif
+28;Eure-et-Loir;24;Centre-Val de Loire;2019;431575;definitif
+29;Finistère;53;Bretagne;2019;915090;definitif
+2A;Corse-du-Sud;94;Corse;2019;158507;definitif
+2B;Haute-Corse;94;Corse;2019;181933;definitif
+30;Gard;76;Occitanie;2019;748437;definitif
+31;Haute-Garonne;76;Occitanie;2019;1400039;definitif
+32;Gers;76;Occitanie;2019;191377;definitif
+33;Gironde;75;Nouvelle-Aquitaine;2019;1623749;definitif
+34;Hérault;76;Occitanie;2019;1175623;definitif
+35;Ille-et-Vilaine;53;Bretagne;2019;1079498;definitif
+36;Indre;24;Centre-Val de Loire;2019;219316;definitif
+37;Indre-et-Loire;24;Centre-Val de Loire;2019;610079;definitif
+38;Isère;84;Auvergne-Rhône-Alpes;2019;1271166;definitif
+39;Jura;27;Bourgogne-Franche-Comté;2019;259199;definitif
+40;Landes;75;Nouvelle-Aquitaine;2019;413690;definitif
+41;Loir-et-Cher;24;Centre-Val de Loire;2019;329470;definitif
+42;Loire;84;Auvergne-Rhône-Alpes;2019;765634;definitif
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2019;227570;definitif
+44;Loire-Atlantique;52;Pays de la Loire;2019;1429272;definitif
+45;Loiret;24;Centre-Val de Loire;2019;680434;definitif
+46;Lot;76;Occitanie;2019;174094;definitif
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2019;331271;definitif
+48;Lozère;76;Occitanie;2019;76604;definitif
+49;Maine-et-Loire;52;Pays de la Loire;2019;818273;definitif
+50;Manche;28;Normandie;2019;495045;definitif
+51;Marne;44;Grand Est;2019;566855;definitif
+52;Haute-Marne;44;Grand Est;2019;172512;definitif
+53;Mayenne;52;Pays de la Loire;2019;307062;definitif
+54;Meurthe-et-Moselle;44;Grand Est;2019;733760;definitif
+55;Meuse;44;Grand Est;2019;184083;definitif
+56;Morbihan;53;Bretagne;2019;759684;definitif
+57;Moselle;44;Grand Est;2019;1046543;definitif
+58;Nièvre;27;Bourgogne-Franche-Comté;2019;204452;definitif
+59;Nord;32;Hauts-de-France;2019;2608346;definitif
+60;Oise;32;Hauts-de-France;2019;829419;definitif
+61;Orne;28;Normandie;2019;279942;definitif
+62;Pas-de-Calais;32;Hauts-de-France;2019;1465278;definitif
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2019;662152;definitif
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2019;682621;definitif
+65;Hautes-Pyrénées;76;Occitanie;2019;229567;definitif
+66;Pyrénées-Orientales;76;Occitanie;2019;479979;definitif
+67;Bas-Rhin;44;Grand Est;2019;1140057;definitif
+68;Haut-Rhin;44;Grand Est;2019;767086;definitif
+69;Rhône;84;Auvergne-Rhône-Alpes;2019;1875747;definitif
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2019;235313;definitif
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2019;551493;definitif
+72;Sarthe;52;Pays de la Loire;2019;566412;definitif
+73;Savoie;84;Auvergne-Rhône-Alpes;2019;436434;definitif
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2019;826094;definitif
+75;Paris;11;Île-de-France;2019;2165423;definitif
+76;Seine-Maritime;28;Normandie;2019;1255633;definitif
+77;Seine-et-Marne;11;Île-de-France;2019;1421197;definitif
+78;Yvelines;11;Île-de-France;2019;1448207;definitif
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2019;374878;definitif
+80;Somme;32;Hauts-de-France;2019;570559;definitif
+81;Tarn;76;Occitanie;2019;389844;definitif
+82;Tarn-et-Garonne;76;Occitanie;2019;260669;definitif
+83;Var;93;Provence-Alpes-Côte d'Azur;2019;1076711;definitif
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2019;561469;definitif
+85;Vendée;52;Pays de la Loire;2019;685442;definitif
+86;Vienne;75;Nouvelle-Aquitaine;2019;438435;definitif
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2019;372359;definitif
+88;Vosges;44;Grand Est;2019;364499;definitif
+89;Yonne;27;Bourgogne-Franche-Comté;2019;335707;definitif
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2019;141318;definitif
+91;Essonne;11;Île-de-France;2019;1301659;definitif
+92;Hauts-de-Seine;11;Île-de-France;2019;1624357;definitif
+93;Seine-Saint-Denis;11;Île-de-France;2019;1644903;definitif
+94;Val-de-Marne;11;Île-de-France;2019;1407124;definitif
+95;Val-d'Oise;11;Île-de-France;2019;1249674;definitif
+971;Guadeloupe;01;Guadeloupe;2019;384239;definitif
+972;Martinique;02;Martinique;2019;364508;definitif
+973;Guyane;03;Guyane;2019;281678;definitif
+974;La Réunion;04;La Réunion;2019;861210;definitif
+976;Mayotte;;;2019;269579;provisoire
+01;Ain;84;Auvergne-Rhône-Alpes;2020;657856;definitif
+02;Aisne;32;Hauts-de-France;2020;529374;definitif
+03;Allier;84;Auvergne-Rhône-Alpes;2020;335628;definitif
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2020;165451;definitif
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2020;140605;definitif
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2020;1097410;definitif
+07;Ardèche;84;Auvergne-Rhône-Alpes;2020;329325;definitif
+08;Ardennes;44;Grand Est;2020;269701;definitif
+09;Ariège;76;Occitanie;2020;153954;definitif
+10;Aube;44;Grand Est;2020;311435;definitif
+11;Aude;76;Occitanie;2020;375217;definitif
+12;Aveyron;76;Occitanie;2020;279554;definitif
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2020;2048070;definitif
+14;Calvados;28;Normandie;2020;697547;definitif
+15;Cantal;84;Auvergne-Rhône-Alpes;2020;144379;definitif
+16;Charente;75;Nouvelle-Aquitaine;2020;351718;definitif
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2020;655709;definitif
+18;Cher;24;Centre-Val de Loire;2020;300933;definitif
+19;Corrèze;75;Nouvelle-Aquitaine;2020;239190;definitif
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2020;535078;definitif
+22;Côtes-d'Armor;53;Bretagne;2020;603640;definitif
+23;Creuse;75;Nouvelle-Aquitaine;2020;115995;definitif
+24;Dordogne;75;Nouvelle-Aquitaine;2020;412807;definitif
+25;Doubs;27;Bourgogne-Franche-Comté;2020;545209;definitif
+26;Drôme;84;Auvergne-Rhône-Alpes;2020;517709;definitif
+27;Eure;28;Normandie;2020;599668;definitif
+28;Eure-et-Loir;24;Centre-Val de Loire;2020;431443;definitif
+29;Finistère;53;Bretagne;2020;917179;definitif
+2A;Corse-du-Sud;94;Corse;2020;160814;definitif
+2B;Haute-Corse;94;Corse;2020;182887;definitif
+30;Gard;76;Occitanie;2020;751457;definitif
+31;Haute-Garonne;76;Occitanie;2020;1415757;definitif
+32;Gers;76;Occitanie;2020;191819;definitif
+33;Gironde;75;Nouvelle-Aquitaine;2020;1636391;definitif
+34;Hérault;76;Occitanie;2020;1188973;definitif
+35;Ille-et-Vilaine;53;Bretagne;2020;1088855;definitif
+36;Indre;24;Centre-Val de Loire;2020;218707;definitif
+37;Indre-et-Loire;24;Centre-Val de Loire;2020;612119;definitif
+38;Isère;84;Auvergne-Rhône-Alpes;2020;1277513;definitif
+39;Jura;27;Bourgogne-Franche-Comté;2020;258798;definitif
+40;Landes;75;Nouvelle-Aquitaine;2020;418122;definitif
+41;Loir-et-Cher;24;Centre-Val de Loire;2020;329357;definitif
+42;Loire;84;Auvergne-Rhône-Alpes;2020;768508;definitif
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2020;227489;definitif
+44;Loire-Atlantique;52;Pays de la Loire;2020;1445171;definitif
+45;Loiret;24;Centre-Val de Loire;2020;682304;definitif
+46;Lot;76;Occitanie;2020;174670;definitif
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2020;330844;definitif
+48;Lozère;76;Occitanie;2020;76633;definitif
+49;Maine-et-Loire;52;Pays de la Loire;2020;820713;definitif
+50;Manche;28;Normandie;2020;495093;definitif
+51;Marne;44;Grand Est;2020;566659;definitif
+52;Haute-Marne;44;Grand Est;2020;171798;definitif
+53;Mayenne;52;Pays de la Loire;2020;306538;definitif
+54;Meurthe-et-Moselle;44;Grand Est;2020;732590;definitif
+55;Meuse;44;Grand Est;2020;183001;definitif
+56;Morbihan;53;Bretagne;2020;764161;definitif
+57;Moselle;44;Grand Est;2020;1049155;definitif
+58;Nièvre;27;Bourgogne-Franche-Comté;2020;202670;definitif
+59;Nord;32;Hauts-de-France;2020;2607746;definitif
+60;Oise;32;Hauts-de-France;2020;829699;definitif
+61;Orne;28;Normandie;2020;278475;definitif
+62;Pas-de-Calais;32;Hauts-de-France;2020;1462167;definitif
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2020;661852;definitif
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2020;687240;definitif
+65;Hautes-Pyrénées;76;Occitanie;2020;229788;definitif
+66;Pyrénées-Orientales;76;Occitanie;2020;482765;definitif
+67;Bas-Rhin;44;Grand Est;2020;1148073;definitif
+68;Haut-Rhin;44;Grand Est;2020;767842;definitif
+69;Rhône;84;Auvergne-Rhône-Alpes;2020;1883437;definitif
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2020;234601;definitif
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2020;551063;definitif
+72;Sarthe;52;Pays de la Loire;2020;566993;definitif
+73;Savoie;84;Auvergne-Rhône-Alpes;2020;439750;definitif
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2020;835206;definitif
+75;Paris;11;Île-de-France;2020;2145906;definitif
+76;Seine-Maritime;28;Normandie;2020;1254739;definitif
+77;Seine-et-Marne;11;Île-de-France;2020;1428636;definitif
+78;Yvelines;11;Île-de-France;2020;1449723;definitif
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2020;374481;definitif
+80;Somme;32;Hauts-de-France;2020;568748;definitif
+81;Tarn;76;Occitanie;2020;391066;definitif
+82;Tarn-et-Garonne;76;Occitanie;2020;262316;definitif
+83;Var;93;Provence-Alpes-Côte d'Azur;2020;1085189;definitif
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2020;561941;definitif
+85;Vendée;52;Pays de la Loire;2020;692705;definitif
+86;Vienne;75;Nouvelle-Aquitaine;2020;439332;definitif
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2020;372123;definitif
+88;Vosges;44;Grand Est;2020;362397;definitif
+89;Yonne;27;Bourgogne-Franche-Comté;2020;334156;definitif
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2020;140120;definitif
+91;Essonne;11;Île-de-France;2020;1306118;definitif
+92;Hauts-de-Seine;11;Île-de-France;2020;1626213;definitif
+93;Seine-Saint-Denis;11;Île-de-France;2020;1655422;definitif
+94;Val-de-Marne;11;Île-de-France;2020;1407972;definitif
+95;Val-d'Oise;11;Île-de-France;2020;1251804;definitif
+971;Guadeloupe;01;Guadeloupe;2020;383559;definitif
+972;Martinique;02;Martinique;2020;361225;definitif
+973;Guyane;03;Guyane;2020;285133;definitif
+974;La Réunion;04;La Réunion;2020;863083;definitif
+976;Mayotte;;;2020;279696;provisoire
+01;Ain;84;Auvergne-Rhône-Alpes;2021;663202;definitif
+02;Aisne;32;Hauts-de-France;2021;527468;definitif
+03;Allier;84;Auvergne-Rhône-Alpes;2021;334872;definitif
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2021;166077;definitif
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2021;140976;definitif
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2021;1103941;definitif
+07;Ardèche;84;Auvergne-Rhône-Alpes;2021;331415;definitif
+08;Ardennes;44;Grand Est;2021;268859;definitif
+09;Ariège;76;Occitanie;2021;154596;definitif
+10;Aube;44;Grand Est;2021;311329;definitif
+11;Aude;76;Occitanie;2021;376028;definitif
+12;Aveyron;76;Occitanie;2021;279649;definitif
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2021;2056943;definitif
+14;Calvados;28;Normandie;2021;700633;definitif
+15;Cantal;84;Auvergne-Rhône-Alpes;2021;144226;definitif
+16;Charente;75;Nouvelle-Aquitaine;2021;350867;definitif
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2021;661404;definitif
+18;Cher;24;Centre-Val de Loire;2021;299573;definitif
+19;Corrèze;75;Nouvelle-Aquitaine;2021;239784;definitif
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2021;535503;definitif
+22;Côtes-d'Armor;53;Bretagne;2021;605917;definitif
+23;Creuse;75;Nouvelle-Aquitaine;2021;115702;definitif
+24;Dordogne;75;Nouvelle-Aquitaine;2021;413730;definitif
+25;Doubs;27;Bourgogne-Franche-Comté;2021;547096;definitif
+26;Drôme;84;Auvergne-Rhône-Alpes;2021;519458;definitif
+27;Eure;28;Normandie;2021;598934;definitif
+28;Eure-et-Loir;24;Centre-Val de Loire;2021;431277;definitif
+29;Finistère;53;Bretagne;2021;921638;definitif
+2A;Corse-du-Sud;94;Corse;2021;162942;definitif
+2B;Haute-Corse;94;Corse;2021;184655;definitif
+30;Gard;76;Occitanie;2021;756543;definitif
+31;Haute-Garonne;76;Occitanie;2021;1434367;definitif
+32;Gers;76;Occitanie;2021;192437;definitif
+33;Gironde;75;Nouvelle-Aquitaine;2021;1654970;definitif
+34;Hérault;76;Occitanie;2021;1201883;definitif
+35;Ille-et-Vilaine;53;Bretagne;2021;1098325;definitif
+36;Indre;24;Centre-Val de Loire;2021;217228;definitif
+37;Indre-et-Loire;24;Centre-Val de Loire;2021;612160;definitif
+38;Isère;84;Auvergne-Rhône-Alpes;2021;1284948;definitif
+39;Jura;27;Bourgogne-Franche-Comté;2021;258555;definitif
+40;Landes;75;Nouvelle-Aquitaine;2021;422976;definitif
+41;Loir-et-Cher;24;Centre-Val de Loire;2021;328504;definitif
+42;Loire;84;Auvergne-Rhône-Alpes;2021;769029;definitif
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2021;227284;definitif
+44;Loire-Atlantique;52;Pays de la Loire;2021;1457806;definitif
+45;Loiret;24;Centre-Val de Loire;2021;684561;definitif
+46;Lot;76;Occitanie;2021;174942;definitif
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2021;331229;definitif
+48;Lozère;76;Occitanie;2021;76519;definitif
+49;Maine-et-Loire;52;Pays de la Loire;2021;824743;definitif
+50;Manche;28;Normandie;2021;495508;definitif
+51;Marne;44;Grand Est;2021;565292;definitif
+52;Haute-Marne;44;Grand Est;2021;171042;definitif
+53;Mayenne;52;Pays de la Loire;2021;305933;definitif
+54;Meurthe-et-Moselle;44;Grand Est;2021;732486;definitif
+55;Meuse;44;Grand Est;2021;181919;definitif
+56;Morbihan;53;Bretagne;2021;768687;definitif
+57;Moselle;44;Grand Est;2021;1049942;definitif
+58;Nièvre;27;Bourgogne-Franche-Comté;2021;202417;definitif
+59;Nord;32;Hauts-de-France;2021;2611293;definitif
+60;Oise;32;Hauts-de-France;2021;828838;definitif
+61;Orne;28;Normandie;2021;276973;definitif
+62;Pas-de-Calais;32;Hauts-de-France;2021;1461441;definitif
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2021;662285;definitif
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2021;693027;definitif
+65;Hautes-Pyrénées;76;Occitanie;2021;230956;definitif
+66;Pyrénées-Orientales;76;Occitanie;2021;487307;definitif
+67;Bas-Rhin;44;Grand Est;2021;1152662;definitif
+68;Haut-Rhin;44;Grand Est;2021;767083;definitif
+69;Rhône;84;Auvergne-Rhône-Alpes;2021;1893692;definitif
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2021;234296;definitif
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2021;549288;definitif
+72;Sarthe;52;Pays de la Loire;2021;566058;definitif
+73;Savoie;84;Auvergne-Rhône-Alpes;2021;442468;definitif
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2021;841482;definitif
+75;Paris;11;Île-de-France;2021;2133111;definitif
+76;Seine-Maritime;28;Normandie;2021;1255918;definitif
+77;Seine-et-Marne;11;Île-de-France;2021;1438100;definitif
+78;Yvelines;11;Île-de-France;2021;1456365;definitif
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2021;374587;definitif
+80;Somme;32;Hauts-de-France;2021;566252;definitif
+81;Tarn;76;Occitanie;2021;393572;definitif
+82;Tarn-et-Garonne;76;Occitanie;2021;263377;definitif
+83;Var;93;Provence-Alpes-Côte d'Azur;2021;1095337;definitif
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2021;564566;definitif
+85;Vendée;52;Pays de la Loire;2021;699459;definitif
+86;Vienne;75;Nouvelle-Aquitaine;2021;439385;definitif
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2021;371691;definitif
+88;Vosges;44;Grand Est;2021;360673;definitif
+89;Yonne;27;Bourgogne-Franche-Comté;2021;333385;definitif
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2021;139654;definitif
+91;Essonne;11;Île-de-France;2021;1313768;definitif
+92;Hauts-de-Seine;11;Île-de-France;2021;1635291;definitif
+93;Seine-Saint-Denis;11;Île-de-France;2021;1668670;definitif
+94;Val-de-Marne;11;Île-de-France;2021;1415367;definitif
+95;Val-d'Oise;11;Île-de-France;2021;1256607;definitif
+971;Guadeloupe;01;Guadeloupe;2021;384315;definitif
+972;Martinique;02;Martinique;2021;360749;definitif
+973;Guyane;03;Guyane;2021;286618;definitif
+974;La Réunion;04;La Réunion;2021;871157;definitif
+976;Mayotte;;;2021;289039;provisoire
+01;Ain;84;Auvergne-Rhône-Alpes;2022;671289;definitif
+02;Aisne;32;Hauts-de-France;2022;525558;definitif
+03;Allier;84;Auvergne-Rhône-Alpes;2022;334715;definitif
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2022;167179;definitif
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2022;141677;definitif
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2022;1114579;definitif
+07;Ardèche;84;Auvergne-Rhône-Alpes;2022;333229;definitif
+08;Ardennes;44;Grand Est;2022;267204;definitif
+09;Ariège;76;Occitanie;2022;155339;definitif
+10;Aube;44;Grand Est;2022;311076;definitif
+11;Aude;76;Occitanie;2022;377773;definitif
+12;Aveyron;76;Occitanie;2022;279736;definitif
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2022;2069811;definitif
+14;Calvados;28;Normandie;2022;704605;definitif
+15;Cantal;84;Auvergne-Rhône-Alpes;2022;144399;definitif
+16;Charente;75;Nouvelle-Aquitaine;2022;351603;definitif
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2022;668160;definitif
+18;Cher;24;Centre-Val de Loire;2022;299496;definitif
+19;Corrèze;75;Nouvelle-Aquitaine;2022;240120;definitif
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2022;537577;definitif
+22;Côtes-d'Armor;53;Bretagne;2022;609598;definitif
+23;Creuse;75;Nouvelle-Aquitaine;2022;115529;definitif
+24;Dordogne;75;Nouvelle-Aquitaine;2022;416325;definitif
+25;Doubs;27;Bourgogne-Franche-Comté;2022;548662;definitif
+26;Drôme;84;Auvergne-Rhône-Alpes;2022;521432;definitif
+27;Eure;28;Normandie;2022;601305;definitif
+28;Eure-et-Loir;24;Centre-Val de Loire;2022;432950;definitif
+29;Finistère;53;Bretagne;2022;927912;definitif
+2A;Corse-du-Sud;94;Corse;2022;166045;definitif
+2B;Haute-Corse;94;Corse;2022;185231;definitif
+30;Gard;76;Occitanie;2022;764010;definitif
+31;Haute-Garonne;76;Occitanie;2022;1456261;definitif
+32;Gers;76;Occitanie;2022;192649;definitif
+33;Gironde;75;Nouvelle-Aquitaine;2022;1674980;definitif
+34;Hérault;76;Occitanie;2022;1217331;definitif
+35;Ille-et-Vilaine;53;Bretagne;2022;1109232;definitif
+36;Indre;24;Centre-Val de Loire;2022;216809;definitif
+37;Indre-et-Loire;24;Centre-Val de Loire;2022;616326;definitif
+38;Isère;84;Auvergne-Rhône-Alpes;2022;1291380;definitif
+39;Jura;27;Bourgogne-Franche-Comté;2022;258405;definitif
+40;Landes;75;Nouvelle-Aquitaine;2022;428427;definitif
+41;Loir-et-Cher;24;Centre-Val de Loire;2022;328953;definitif
+42;Loire;84;Auvergne-Rhône-Alpes;2022;772041;definitif
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2022;228161;definitif
+44;Loire-Atlantique;52;Pays de la Loire;2022;1473156;definitif
+45;Loiret;24;Centre-Val de Loire;2022;687063;definitif
+46;Lot;76;Occitanie;2022;175620;definitif
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2022;332226;definitif
+48;Lozère;76;Occitanie;2022;76503;definitif
+49;Maine-et-Loire;52;Pays de la Loire;2022;828151;definitif
+50;Manche;28;Normandie;2022;496815;definitif
+51;Marne;44;Grand Est;2022;564107;definitif
+52;Haute-Marne;44;Grand Est;2022;169865;definitif
+53;Mayenne;52;Pays de la Loire;2022;305437;definitif
+54;Meurthe-et-Moselle;44;Grand Est;2022;732898;definitif
+55;Meuse;44;Grand Est;2022;180745;definitif
+56;Morbihan;53;Bretagne;2022;776103;definitif
+57;Moselle;44;Grand Est;2022;1050721;definitif
+58;Nièvre;27;Bourgogne-Franche-Comté;2022;202299;definitif
+59;Nord;32;Hauts-de-France;2022;2616909;definitif
+60;Oise;32;Hauts-de-France;2022;830725;definitif
+61;Orne;28;Normandie;2022;276144;definitif
+62;Pas-de-Calais;32;Hauts-de-France;2022;1460184;definitif
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2022;664385;definitif
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2022;699473;definitif
+65;Hautes-Pyrénées;76;Occitanie;2022;231453;definitif
+66;Pyrénées-Orientales;76;Occitanie;2022;492964;definitif
+67;Bas-Rhin;44;Grand Est;2022;1156963;definitif
+68;Haut-Rhin;44;Grand Est;2022;767800;definitif
+69;Rhône;84;Auvergne-Rhône-Alpes;2022;1907982;definitif
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2022;233920;definitif
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2022;549136;definitif
+72;Sarthe;52;Pays de la Loire;2022;566129;definitif
+73;Savoie;84;Auvergne-Rhône-Alpes;2022;445288;definitif
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2022;849583;definitif
+75;Paris;11;Île-de-France;2022;2113705;definitif
+76;Seine-Maritime;28;Normandie;2022;1260205;definitif
+77;Seine-et-Marne;11;Île-de-France;2022;1452399;definitif
+78;Yvelines;11;Île-de-France;2022;1470778;definitif
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2022;375415;definitif
+80;Somme;32;Hauts-de-France;2022;565540;definitif
+81;Tarn;76;Occitanie;2022;396168;definitif
+82;Tarn-et-Garonne;76;Occitanie;2022;264924;definitif
+83;Var;93;Provence-Alpes-Côte d'Azur;2022;1108364;definitif
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2022;568702;definitif
+85;Vendée;52;Pays de la Loire;2022;706343;definitif
+86;Vienne;75;Nouvelle-Aquitaine;2022;438688;definitif
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2022;372438;definitif
+88;Vosges;44;Grand Est;2022;358700;definitif
+89;Yonne;27;Bourgogne-Franche-Comté;2022;333896;definitif
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2022;140082;definitif
+91;Essonne;11;Île-de-France;2022;1324546;definitif
+92;Hauts-de-Seine;11;Île-de-France;2022;1647435;definitif
+93;Seine-Saint-Denis;11;Île-de-France;2022;1681725;definitif
+94;Val-de-Marne;11;Île-de-France;2022;1419531;definitif
+95;Val-d'Oise;11;Île-de-France;2022;1270845;definitif
+971;Guadeloupe;01;Guadeloupe;2022;383569;definitif
+972;Martinique;02;Martinique;2022;361019;definitif
+973;Guyane;03;Guyane;2022;288382;definitif
+974;La Réunion;04;La Réunion;2022;881348;definitif
+976;Mayotte;;;2022;299634;provisoire
+01;Ain;84;Auvergne-Rhône-Alpes;2023;679344;definitif
+02;Aisne;32;Hauts-de-France;2023;523342;definitif
+03;Allier;84;Auvergne-Rhône-Alpes;2023;333298;definitif
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2023;168054;definitif
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2023;143467;definitif
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2023;1128418;definitif
+07;Ardèche;84;Auvergne-Rhône-Alpes;2023;334231;definitif
+08;Ardennes;44;Grand Est;2023;265893;definitif
+09;Ariège;76;Occitanie;2023;155722;definitif
+10;Aube;44;Grand Est;2023;310447;definitif
+11;Aude;76;Occitanie;2023;379648;definitif
+12;Aveyron;76;Occitanie;2023;279609;definitif
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2023;2087658;definitif
+14;Calvados;28;Normandie;2023;709441;definitif
+15;Cantal;84;Auvergne-Rhône-Alpes;2023;144196;definitif
+16;Charente;75;Nouvelle-Aquitaine;2023;352683;definitif
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2023;672279;definitif
+18;Cher;24;Centre-Val de Loire;2023;298660;definitif
+19;Corrèze;75;Nouvelle-Aquitaine;2023;240826;definitif
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2023;540100;definitif
+22;Côtes-d'Armor;53;Bretagne;2023;611859;definitif
+23;Creuse;75;Nouvelle-Aquitaine;2023;115527;definitif
+24;Dordogne;75;Nouvelle-Aquitaine;2023;417614;definitif
+25;Doubs;27;Bourgogne-Franche-Comté;2023;547163;definitif
+26;Drôme;84;Auvergne-Rhône-Alpes;2023;524207;definitif
+27;Eure;28;Normandie;2023;602714;definitif
+28;Eure-et-Loir;24;Centre-Val de Loire;2023;433129;definitif
+29;Finistère;53;Bretagne;2023;933455;definitif
+2A;Corse-du-Sud;94;Corse;2023;168306;definitif
+2B;Haute-Corse;94;Corse;2023;187180;definitif
+30;Gard;76;Occitanie;2023;770940;definitif
+31;Haute-Garonne;76;Occitanie;2023;1471468;definitif
+32;Gers;76;Occitanie;2023;192645;definitif
+33;Gironde;75;Nouvelle-Aquitaine;2023;1690493;definitif
+34;Hérault;76;Occitanie;2023;1230289;definitif
+35;Ille-et-Vilaine;53;Bretagne;2023;1120666;definitif
+36;Indre;24;Centre-Val de Loire;2023;216069;definitif
+37;Indre-et-Loire;24;Centre-Val de Loire;2023;619362;definitif
+38;Isère;84;Auvergne-Rhône-Alpes;2023;1298990;definitif
+39;Jura;27;Bourgogne-Franche-Comté;2023;257973;definitif
+40;Landes;75;Nouvelle-Aquitaine;2023;433570;definitif
+41;Loir-et-Cher;24;Centre-Val de Loire;2023;328543;definitif
+42;Loire;84;Auvergne-Rhône-Alpes;2023;774133;definitif
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2023;228654;definitif
+44;Loire-Atlantique;52;Pays de la Loire;2023;1487570;definitif
+45;Loiret;24;Centre-Val de Loire;2023;691268;definitif
+46;Lot;76;Occitanie;2023;176473;definitif
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2023;333602;definitif
+48;Lozère;76;Occitanie;2023;76486;definitif
+49;Maine-et-Loire;52;Pays de la Loire;2023;833776;definitif
+50;Manche;28;Normandie;2023;497522;definitif
+51;Marne;44;Grand Est;2023;563076;definitif
+52;Haute-Marne;44;Grand Est;2023;168331;definitif
+53;Mayenne;52;Pays de la Loire;2023;305468;definitif
+54;Meurthe-et-Moselle;44;Grand Est;2023;732236;definitif
+55;Meuse;44;Grand Est;2023;180290;definitif
+56;Morbihan;53;Bretagne;2023;783390;definitif
+57;Moselle;44;Grand Est;2023;1051309;definitif
+58;Nièvre;27;Bourgogne-Franche-Comté;2023;201417;definitif
+59;Nord;32;Hauts-de-France;2023;2615635;definitif
+60;Oise;32;Hauts-de-France;2023;829899;definitif
+61;Orne;28;Normandie;2023;275201;definitif
+62;Pas-de-Calais;32;Hauts-de-France;2023;1457905;definitif
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2023;664453;definitif
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2023;706564;definitif
+65;Hautes-Pyrénées;76;Occitanie;2023;231349;definitif
+66;Pyrénées-Orientales;76;Occitanie;2023;496855;definitif
+67;Bas-Rhin;44;Grand Est;2023;1163810;definitif
+68;Haut-Rhin;44;Grand Est;2023;770738;definitif
+69;Rhône;84;Auvergne-Rhône-Alpes;2023;1914667;definitif
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2023;233185;definitif
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2023;550310;definitif
+72;Sarthe;52;Pays de la Loire;2023;566733;definitif
+73;Savoie;84;Auvergne-Rhône-Alpes;2023;448226;definitif
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2023;861158;definitif
+75;Paris;11;Île-de-France;2023;2103778;definitif
+76;Seine-Maritime;28;Normandie;2023;1260964;definitif
+77;Seine-et-Marne;11;Île-de-France;2023;1468108;definitif
+78;Yvelines;11;Île-de-France;2023;1485086;definitif
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2023;375229;definitif
+80;Somme;32;Hauts-de-France;2023;565413;definitif
+81;Tarn;76;Occitanie;2023;397352;definitif
+82;Tarn-et-Garonne;76;Occitanie;2023;265817;definitif
+83;Var;93;Provence-Alpes-Côte d'Azur;2023;1119307;definitif
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2023;572056;definitif
+85;Vendée;52;Pays de la Loire;2023;713609;definitif
+86;Vienne;75;Nouvelle-Aquitaine;2023;438897;definitif
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2023;373167;definitif
+88;Vosges;44;Grand Est;2023;357248;definitif
+89;Yonne;27;Bourgogne-Franche-Comté;2023;332267;definitif
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2023;140255;definitif
+91;Essonne;11;Île-de-France;2023;1338485;definitif
+92;Hauts-de-Seine;11;Île-de-France;2023;1654712;definitif
+93;Seine-Saint-Denis;11;Île-de-France;2023;1704316;definitif
+94;Val-de-Marne;11;Île-de-France;2023;1426929;definitif
+95;Val-d'Oise;11;Île-de-France;2023;1281653;definitif
+971;Guadeloupe;01;Guadeloupe;2023;384160;definitif
+972;Martinique;02;Martinique;2023;360630;definitif
+973;Guyane;03;Guyane;2023;293996;definitif
+974;La Réunion;04;La Réunion;2023;889679;definitif
+976;Mayotte;;;2023;310563;provisoire
+01;Ain;84;Auvergne-Rhône-Alpes;2024;685867;provisoire
+02;Aisne;32;Hauts-de-France;2024;521077;provisoire
+03;Allier;84;Auvergne-Rhône-Alpes;2024;332221;provisoire
+04;Alpes-de-Haute-Provence;93;Provence-Alpes-Côte d'Azur;2024;168835;provisoire
+05;Hautes-Alpes;93;Provence-Alpes-Côte d'Azur;2024;144264;provisoire
+06;Alpes-Maritimes;93;Provence-Alpes-Côte d'Azur;2024;1137058;provisoire
+07;Ardèche;84;Auvergne-Rhône-Alpes;2024;335612;provisoire
+08;Ardennes;44;Grand Est;2024;264406;provisoire
+09;Ariège;76;Occitanie;2024;156158;provisoire
+10;Aube;44;Grand Est;2024;309743;provisoire
+11;Aude;76;Occitanie;2024;380655;provisoire
+12;Aveyron;76;Occitanie;2024;279184;provisoire
+13;Bouches-du-Rhône;93;Provence-Alpes-Côte d'Azur;2024;2098481;provisoire
+14;Calvados;28;Normandie;2024;712763;provisoire
+15;Cantal;84;Auvergne-Rhône-Alpes;2024;143983;provisoire
+16;Charente;75;Nouvelle-Aquitaine;2024;352712;provisoire
+17;Charente-Maritime;75;Nouvelle-Aquitaine;2024;677063;provisoire
+18;Cher;24;Centre-Val de Loire;2024;297369;provisoire
+19;Corrèze;75;Nouvelle-Aquitaine;2024;241041;provisoire
+21;Côte-d'Or;27;Bourgogne-Franche-Comté;2024;540943;provisoire
+22;Côtes-d'Armor;53;Bretagne;2024;613675;provisoire
+23;Creuse;75;Nouvelle-Aquitaine;2024;115406;provisoire
+24;Dordogne;75;Nouvelle-Aquitaine;2024;418922;provisoire
+25;Doubs;27;Bourgogne-Franche-Comté;2024;547024;provisoire
+26;Drôme;84;Auvergne-Rhône-Alpes;2024;525717;provisoire
+27;Eure;28;Normandie;2024;603231;provisoire
+28;Eure-et-Loir;24;Centre-Val de Loire;2024;433268;provisoire
+29;Finistère;53;Bretagne;2024;937401;provisoire
+2A;Corse-du-Sud;94;Corse;2024;170548;provisoire
+2B;Haute-Corse;94;Corse;2024;188285;provisoire
+30;Gard;76;Occitanie;2024;776271;provisoire
+31;Haute-Garonne;76;Occitanie;2024;1487248;provisoire
+32;Gers;76;Occitanie;2024;192545;provisoire
+33;Gironde;75;Nouvelle-Aquitaine;2024;1705851;provisoire
+34;Hérault;76;Occitanie;2024;1241949;provisoire
+35;Ille-et-Vilaine;53;Bretagne;2024;1129874;provisoire
+36;Indre;24;Centre-Val de Loire;2024;215000;provisoire
+37;Indre-et-Loire;24;Centre-Val de Loire;2024;621115;provisoire
+38;Isère;84;Auvergne-Rhône-Alpes;2024;1304945;provisoire
+39;Jura;27;Bourgogne-Franche-Comté;2024;257588;provisoire
+40;Landes;75;Nouvelle-Aquitaine;2024;437955;provisoire
+41;Loir-et-Cher;24;Centre-Val de Loire;2024;328061;provisoire
+42;Loire;84;Auvergne-Rhône-Alpes;2024;775377;provisoire
+43;Haute-Loire;84;Auvergne-Rhône-Alpes;2024;228850;provisoire
+44;Loire-Atlantique;52;Pays de la Loire;2024;1499333;provisoire
+45;Loiret;24;Centre-Val de Loire;2024;693193;provisoire
+46;Lot;76;Occitanie;2024;176770;provisoire
+47;Lot-et-Garonne;75;Nouvelle-Aquitaine;2024;334441;provisoire
+48;Lozère;76;Occitanie;2024;76473;provisoire
+49;Maine-et-Loire;52;Pays de la Loire;2024;837086;provisoire
+50;Manche;28;Normandie;2024;497681;provisoire
+51;Marne;44;Grand Est;2024;560932;provisoire
+52;Haute-Marne;44;Grand Est;2024;167185;provisoire
+53;Mayenne;52;Pays de la Loire;2024;304794;provisoire
+54;Meurthe-et-Moselle;44;Grand Est;2024;731137;provisoire
+55;Meuse;44;Grand Est;2024;179279;provisoire
+56;Morbihan;53;Bretagne;2024;788761;provisoire
+57;Moselle;44;Grand Est;2024;1050916;provisoire
+58;Nièvre;27;Bourgogne-Franche-Comté;2024;200818;provisoire
+59;Nord;32;Hauts-de-France;2024;2615021;provisoire
+60;Oise;32;Hauts-de-France;2024;828901;provisoire
+61;Orne;28;Normandie;2024;273958;provisoire
+62;Pas-de-Calais;32;Hauts-de-France;2024;1454949;provisoire
+63;Puy-de-Dôme;84;Auvergne-Rhône-Alpes;2024;664361;provisoire
+64;Pyrénées-Atlantiques;75;Nouvelle-Aquitaine;2024;711995;provisoire
+65;Hautes-Pyrénées;76;Occitanie;2024;231783;provisoire
+66;Pyrénées-Orientales;76;Occitanie;2024;501089;provisoire
+67;Bas-Rhin;44;Grand Est;2024;1167537;provisoire
+68;Haut-Rhin;44;Grand Est;2024;770839;provisoire
+69;Rhône;84;Auvergne-Rhône-Alpes;2024;1922269;provisoire
+70;Haute-Saône;27;Bourgogne-Franche-Comté;2024;232484;provisoire
+71;Saône-et-Loire;27;Bourgogne-Franche-Comté;2024;549723;provisoire
+72;Sarthe;52;Pays de la Loire;2024;566239;provisoire
+73;Savoie;84;Auvergne-Rhône-Alpes;2024;450419;provisoire
+74;Haute-Savoie;84;Auvergne-Rhône-Alpes;2024;868714;provisoire
+75;Paris;11;Île-de-France;2024;2084894;provisoire
+76;Seine-Maritime;28;Normandie;2024;1261327;provisoire
+77;Seine-et-Marne;11;Île-de-France;2024;1479706;provisoire
+78;Yvelines;11;Île-de-France;2024;1495123;provisoire
+79;Deux-Sèvres;75;Nouvelle-Aquitaine;2024;375205;provisoire
+80;Somme;32;Hauts-de-France;2024;563892;provisoire
+81;Tarn;76;Occitanie;2024;399124;provisoire
+82;Tarn-et-Garonne;76;Occitanie;2024;266620;provisoire
+83;Var;93;Provence-Alpes-Côte d'Azur;2024;1129201;provisoire
+84;Vaucluse;93;Provence-Alpes-Côte d'Azur;2024;574523;provisoire
+85;Vendée;52;Pays de la Loire;2024;719419;provisoire
+86;Vienne;75;Nouvelle-Aquitaine;2024;438156;provisoire
+87;Haute-Vienne;75;Nouvelle-Aquitaine;2024;373138;provisoire
+88;Vosges;44;Grand Est;2024;355483;provisoire
+89;Yonne;27;Bourgogne-Franche-Comté;2024;331426;provisoire
+90;Territoire de Belfort;27;Bourgogne-Franche-Comté;2024;140174;provisoire
+91;Essonne;11;Île-de-France;2024;1347483;provisoire
+92;Hauts-de-Seine;11;Île-de-France;2024;1661465;provisoire
+93;Seine-Saint-Denis;11;Île-de-France;2024;1718265;provisoire
+94;Val-de-Marne;11;Île-de-France;2024;1430965;provisoire
+95;Val-d'Oise;11;Île-de-France;2024;1289641;provisoire
+971;Guadeloupe;01;Guadeloupe;2024;383889;provisoire
+972;Martinique;02;Martinique;2024;360227;provisoire
+973;Guyane;03;Guyane;2024;296151;provisoire
+974;La Réunion;04;La Réunion;2024;897613;provisoire
+976;Mayotte;;;2024;320646;provisoire
