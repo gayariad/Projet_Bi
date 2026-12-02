@@ -3,7 +3,6 @@
 Entraîné sur l'apprentissage seulement, test rattaché au centre le plus proche,
 gravité utilisée uniquement pour décrire les groupes. Choix de k : coude.py et silhouette.py.
 
-    python -m wp5_analyses.kmeans --k 4 [--sauver]
 """
 
 import argparse
