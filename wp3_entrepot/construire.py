@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from commun.recuperer_donnees import RACINE, creer_engine
+from wp3_entrepot.population import completer_lieu, ref_population_dep
 from wp2_nettoyage.pipeline import donnees_propres
 
 SCHEMA = "entrepot"
@@ -428,11 +429,8 @@ def construire(t):
     for nom_dim, colonnes in LIBELLES.items():
         tables[nom_dim] = ajouter_libelles(tables[nom_dim], colonnes, ref)
 
-    # dim_lieu : les libellés INSEE sont vides pour l'instant (Mouad, WP3-10)
-    lieu = tables["dim_lieu"]
-    lieu.insert(2, "libelle_dep", pd.NA)
-    lieu.insert(3, "region", pd.NA)
-    lieu.insert(5, "libelle_commune", pd.NA)
+    # dim_lieu : libellés et population INSEE (WP3-10, voir population.py)
+    lieu = completer_lieu(tables["dim_lieu"])
 
     # et enfin la ligne -1 "Unknown" dans chaque dimension
     tables["dim_date"] = ajouter_inconnu(tables["dim_date"], "date_id")
@@ -445,6 +443,7 @@ def construire(t):
     tables["fait_usager"] = fait_usager(usagers, accidents, vehicules)
     tables["ref_gravite"] = REF_GRAVITE
     tables["ref_modalites"] = ref
+    tables["ref_population_dep"] = ref_population_dep()
     return tables
 
 
