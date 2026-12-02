@@ -1,3 +1,10 @@
+"""WP5-05 : score de silhouette pour le choix de k (échantillon de l'apprentissage).
+
+Usage :
+    python -m wp5_analyses.silhouette
+    python -m wp5_analyses.silhouette --k-min 2 --k-max 20 --sauver
+"""
+
 import argparse
 
 import matplotlib.pyplot as plt
@@ -31,7 +38,7 @@ def calculer_silhouettes(
     return pd.DataFrame(resultats).set_index("k")
 
 
-def tracer_silhouettes(df, fichier_sortie=None):
+def tracer_silhouettes(df, fichier_sortie=None, afficher=True):
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(df.index, df["silhouette"], marker="o", linewidth=2, color="#2a9d8f")
     meilleur = df["silhouette"].idxmax()
@@ -48,7 +55,9 @@ def tracer_silhouettes(df, fichier_sortie=None):
         plt.savefig(fichier_sortie, dpi=150)
         print(f"\nGraphique sauvegardé dans : {fichier_sortie}")
 
-    plt.show()
+    if afficher:
+        plt.show()
+    plt.close(fig)
 
 
 def main():
@@ -84,7 +93,7 @@ def main():
         print(f"\nTableau écrit dans : {fichier_csv}")
         fichier_png = CACHE / f"wp5_silhouette_k{args.k_min}_{args.k_max}.png"
 
-    tracer_silhouettes(df, fichier_sortie=fichier_png)
+    tracer_silhouettes(df, fichier_sortie=fichier_png, afficher=not args.sauver)
 
 
 if __name__ == "__main__":

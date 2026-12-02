@@ -28,7 +28,8 @@ def calculer_coude(X_app, k_min=K_MIN, k_max=K_MAX, graine=GRAINE, n_init=N_INIT
                 "iterations": modele.n_iter_,
             }
         )
-        print(f"k = {k:>2} | inertie = {modele.inertia_:>12,.0f} | itérations = {modele.n_iter_:>3}".replace(",", " "))
+        inertie = f"{modele.inertia_:>12,.0f}".replace(",", " ")
+        print(f"k = {k:>2} | inertie = {inertie} | itérations = {modele.n_iter_:>3}")
 
     df = pd.DataFrame(resultats).set_index("k")
     # Gain relatif d'inertie par rapport à k-1
@@ -36,7 +37,7 @@ def calculer_coude(X_app, k_min=K_MIN, k_max=K_MAX, graine=GRAINE, n_init=N_INIT
     return df
 
 
-def tracer_coude(df, fichier_sortie=None):
+def tracer_coude(df, fichier_sortie=None, afficher=True):
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(df.index, df["inertie"], marker="o", linewidth=2, color="#1f77b4")
     ax.set_title("Méthode du coude — Inertie intra-classe selon k")
@@ -51,7 +52,9 @@ def tracer_coude(df, fichier_sortie=None):
         plt.savefig(fichier_sortie, dpi=150)
         print(f"\nGraphique sauvegardé dans : {fichier_sortie}")
 
-    plt.show()
+    if afficher:
+        plt.show()
+    plt.close(fig)
 
 
 def main():
@@ -63,7 +66,7 @@ def main():
 
     print("Chargement de la table d'analyse...")
     ta = table_analyse()
-    print(f"Lancement du coude pour k = {args.k_min} à {args.k_max} ({N_INIT} init, graine {GRAINE})...\n")
+    print(f"Coude pour k = {args.k_min} à {args.k_max} ({N_INIT} init, graine {GRAINE})...\n")
 
     df = calculer_coude(ta.X_app, k_min=args.k_min, k_max=args.k_max)
     print("\nRésumé :")
@@ -77,7 +80,7 @@ def main():
         print(f"\nTableau écrit dans : {fichier_csv}")
         fichier_png = CACHE / f"wp5_coude_k{args.k_min}_{args.k_max}.png"
 
-    tracer_coude(df, fichier_sortie=fichier_png)
+    tracer_coude(df, fichier_sortie=fichier_png, afficher=not args.sauver)
 
 
 if __name__ == "__main__":
