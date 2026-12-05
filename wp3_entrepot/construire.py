@@ -180,12 +180,15 @@ def dim_date(annees):
 
 
 def tranche_horaire(h):
-    if h <= 5:
+    # découpage avec les heures de pointe (demandé par Maxime)
+    if h <= 6:
         return "nuit"
-    elif h <= 11:
-        return "matin"
-    elif h <= 17:
-        return "après-midi"
+    elif h <= 9:
+        return "pointe matin"
+    elif h <= 16:
+        return "journée"
+    elif h <= 19:
+        return "pointe soir"
     else:
         return "soirée"
 

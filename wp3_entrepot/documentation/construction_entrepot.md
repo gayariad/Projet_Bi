@@ -54,7 +54,7 @@ On suit le schéma v05, on n'a rien ajouté ni enlevé.
 - Chaque dimension a une ligne -1 "Unknown". Aucune clé du fait n'est vide : quand la valeur manque, elle pointe sur -1. Pour l'instant ça arrive pour 22 usagers dont le véhicule n'a aucune info.
 - grav vide (419 usagers) devient -1, comme ça elle pointe toujours sur ref_gravite.
 - gravite_max dans la vue : on ne peut pas faire un MAX(grav) parce que les codes ne sont pas dans l'ordre de gravité (2 = tué, 3 = hospitalisé, 4 = léger, 1 = indemne). On passe par un classement : tué, puis hospitalisé, puis léger, puis indemne.
-- Tranche horaire : nuit (0h-5h), matin (6h-11h), après-midi (12h-17h), soirée (18h-23h).
+- Tranche horaire : nuit (0h-6h), pointe matin (7h-9h), journée (10h-16h), pointe soir (17h-19h), soirée (20h-23h). Au début on avait juste matin / après-midi mais on perdait les heures de pointe.
 - La clé fait_usager_id est donnée après un tri sur toutes les colonnes, comme dans notre réponse au contrat WP2. Elle ne bouge pas tant que la livraison du WP2 est la même.
 - On ne supprime aucune ligne. Les doublons sont juste signalés (doublon_suspect du WP2, copie_doublon de notre côté). Pour dédoublonner, il faut filtrer sur copie_doublon = FALSE.
 
@@ -88,6 +88,6 @@ Ensuite, avant d'écrire dans la vraie base, j'ai testé le script sur une base 
 
 - vacances_scolaires est vide pour l'instant, il faut trouver un calendrier par zone.
 - dim_route fait environ 61 000 lignes, surtout à cause de la vitesse max. On pourra faire des tranches si c'est trop lourd.
-- Les découpages tranche_horaire et gravite_max sont des propositions (points ouverts du schéma), à valider avec l'équipe.
+- Le découpage gravite_max est une proposition (point ouvert du schéma), à valider avec l'équipe.
 - Attention pour les KPIs par type d'usager : un piéton est rattaché au véhicule qui l'a percuté. Il faut d'abord prendre les piétons (catu = 3), puis le groupe de véhicule.
 - Le script a besoin du fichier ref_modalites.csv, qui arrive avec la PR WP3-04.
