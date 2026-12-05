@@ -98,7 +98,7 @@ de la dimension vers le fait.
 | `id_vehicule`, `id_usager` | Identifiants BAAC du véhicule et de l'usager. `id_usager` est vide en 2019-2020. |
 | `annee_source` | Année de l'accident (= `dim_date.annee`). |
 | `heure_accident` | Heure (type `time`). |
-| `tranche_horaire` | `nuit` (0h-5h), `matin` (6h-11h), `après-midi` (12h-17h), `soirée` (18h-23h). Découpage susceptible d'évoluer (discussion WP3 du 04/12). |
+| `tranche_horaire` | `nuit` (0h-6h), `pointe matin` (7h-9h), `journée` (10h-16h), `pointe soir` (17h-19h), `soirée` (20h-23h), selon l'heure pleine (6h59 = nuit). Découpage avec les heures de pointe, PR #31 (WP3-07). |
 | `grav` | Gravité de l'usager : 1 indemne, 2 tué, 3 blessé hospitalisé, 4 blessé léger, -1 non renseigné. Libellés dans `ref_gravite`. |
 | `nb_indemnes`, `nb_tues`, `nb_blesses_hospitalises`, `nb_blesses_legers`, `nb_grav_non_renseignee` | Compteurs à 0 ou 1 : exactement un vaut 1 par ligne. Dans Power BI, une simple somme donne le nombre de tués, de blessés… |
 | `age_accident` | Âge au moment de l'accident (année - année de naissance). Vide si absurde (< 0 ou > 120). |
@@ -368,7 +368,7 @@ WHERE f.nb_tues = 1 AND f.coordonnees_suspectes = FALSE AND l.metropole = TRUE;
 | Populations | 2024 et Mayotte provisoires. Rien pour les collectivités d'outre-mer. Communes : un seul millésime (2023). |
 | `vacances_scolaires` | Vide pour l'instant. |
 | Année 2020 | Moins d'accidents à cause des confinements (Covid-19) : année atypique pour les tendances. |
-| `tranche_horaire`, `groupe_vehicule` | Découpages proposés par le WP3, susceptibles d'évoluer : vérifier ce guide après chaque mise à jour. |
+| `groupe_vehicule` | Regroupement proposé par le WP3, susceptible d'évoluer : vérifier ce guide après chaque mise à jour. |
 
 ## 7. Mises à jour, journal et rejets
 
@@ -440,3 +440,4 @@ Accidents et tués par année (requête R1, France entière) :
 | Version | Date | Changements |
 |---|---|---|
 | 1.0 | 05/12/2026 | Première version, après le premier chargement réel (propre-v3) |
+| 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
