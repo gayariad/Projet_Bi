@@ -16,6 +16,8 @@ from pathlib import Path
 import pandas as pd
 
 from commun.recuperer_donnees import RACINE, creer_engine
+from wp3_entrepot.journal import controler_livraison, lister_rejets, suivi_chargement
+from wp3_entrepot.population import completer_lieu, ref_population_dep
 from wp2_nettoyage.pipeline import donnees_propres
 
 SCHEMA = "entrepot"
@@ -178,13 +180,22 @@ def dim_date(annees):
     return d
 
 
+TRANCHES_HORAIRES = ["nuit", "pointe matin", "journée", "pointe soir", "soirée", "Unknown"]
+
+
 def tranche_horaire(h):
-    if h <= 5:
+    # attention si l'heure manque, h vaut NaN et toutes les comparaisons sont fausses
+    # -> sans ce test on tomberait dans "soirée"
+    if pd.isna(h):
+        return "Unknown"
+    if h <= 6:
         return "nuit"
-    elif h <= 11:
-        return "matin"
-    elif h <= 17:
-        return "après-midi"
+    elif h <= 9:
+        return "pointe matin"
+    elif h <= 16:
+        return "journée"
+    elif h <= 19:
+        return "pointe soir"
     else:
         return "soirée"
 
@@ -428,11 +439,8 @@ def construire(t):
     for nom_dim, colonnes in LIBELLES.items():
         tables[nom_dim] = ajouter_libelles(tables[nom_dim], colonnes, ref)
 
-    # dim_lieu : les libellés INSEE sont vides pour l'instant (Mouad, WP3-10)
-    lieu = tables["dim_lieu"]
-    lieu.insert(2, "libelle_dep", pd.NA)
-    lieu.insert(3, "region", pd.NA)
-    lieu.insert(5, "libelle_commune", pd.NA)
+    # dim_lieu : libellés et population INSEE (WP3-10, voir population.py)
+    lieu = completer_lieu(tables["dim_lieu"])
 
     # et enfin la ligne -1 "Unknown" dans chaque dimension
     tables["dim_date"] = ajouter_inconnu(tables["dim_date"], "date_id")
@@ -445,6 +453,7 @@ def construire(t):
     tables["fait_usager"] = fait_usager(usagers, accidents, vehicules)
     tables["ref_gravite"] = REF_GRAVITE
     tables["ref_modalites"] = ref
+    tables["ref_population_dep"] = ref_population_dep()
     return tables
 
 
@@ -483,6 +492,8 @@ def verifier(t, tables):
             erreurs.append(f"fait_usager.{cle} pointe vers des lignes absentes de {nom_dim}")
     if not fu["grav"].isin(REF_GRAVITE["code"]).all():
         erreurs.append("fait_usager.grav a des codes absents de ref_gravite")
+    if not fu["tranche_horaire"].isin(TRANCHES_HORAIRES).all():
+        erreurs.append("fait_usager.tranche_horaire a des valeurs inattendues")
 
     # la 1re colonne de chaque dim / fait = sa clé, elle doit être unique
     for nom, table in tables.items():
@@ -513,8 +524,10 @@ def main():
     args = parser.parse_args()
 
     t = donnees_propres(rafraichir=args.rafraichir)
+    version_wp2 = controler_livraison(t)  # WP3-09 : contrôle de livraison WP3-06
     tables = construire(t)
     verifier(t, tables)
+    rejets = lister_rejets(tables)  # WP3-09
 
     for nom, df in tables.items():
         print(f"{SCHEMA}.{nom:<16}{len(df):>9} lignes  {df.shape[1]:>3} colonnes")
@@ -523,9 +536,10 @@ def main():
         print("Mode test, rien n'est écrit")
         return
 
-    # engine.begin() = une seule transaction, si ça plante en route rien n'est modifié
+    # une seule transaction, si ça plante en route rien n'est modifié
+    # suivi_chargement (WP3-09) = engine.begin() + journal_chargement et rejets
     engine = creer_engine("URL_ETL_WP3")
-    with engine.begin() as conn:
+    with suivi_chargement(engine, tables, rejets, version_wp2, hash_commit()) as conn:
         # la vue dépend de fait_usager, Postgres refuse de remplacer la table si la vue existe
         conn.exec_driver_sql("DROP VIEW IF EXISTS entrepot.v_accidents")
 
