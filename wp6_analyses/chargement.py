@@ -69,7 +69,7 @@ def verifier_decoupage(donnees, decoupage):
     print(f"Part grave apprentissage : {part_grave_app:.4%}")
     print(f"Part grave test : {part_grave_test:.4%}")
 
-    ecart = abs(part_grave_app - part_grave_test) 
+    ecart = abs(part_grave_app - part_grave_test)
     if ecart > 0.001:
         raise ValueError("Stratification non respectée")
 
@@ -114,8 +114,7 @@ def verifier_transformations(donnees):
         moyenne = X_app[colonne].mean()
         ecart_type = X_app[colonne].std(ddof=0)
 
-        print(f"{colonne} : moyenne = {moyenne:.6f}, "
-              f"écart-type = {ecart_type:.6f}")
+        print(f"{colonne} : moyenne = {moyenne:.6f}, écart-type = {ecart_type:.6f}")
 
         if not np.isclose(moyenne, 0, atol=1e-6):
             raise ValueError(f"{colonne} : moyenne différente de 0.")
@@ -124,13 +123,10 @@ def verifier_transformations(donnees):
             raise ValueError(f"{colonne} : écart-type différent de 1.")
 
     print("Standardisation de l'apprentissage : OK")
-    
+
     # Vérification de l'encodage One-Hot
     for variable in CATEGORIELLES:
-        colonnes = [
-            c for c in X_app.columns
-            if c.startswith(f"{variable}_")
-        ]
+        colonnes = [c for c in X_app.columns if c.startswith(f"{variable}_")]
 
         if not colonnes:
             raise ValueError(f"{variable} : encodage absent.")
