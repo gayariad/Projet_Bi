@@ -98,7 +98,7 @@ de la dimension vers le fait.
 | `id_vehicule`, `id_usager` | Identifiants BAAC du véhicule et de l'usager. `id_usager` est vide en 2019-2020. |
 | `annee_source` | Année de l'accident (= `dim_date.annee`). |
 | `heure_accident` | Heure (type `time`). |
-| `tranche_horaire` | `nuit` (0h-6h), `pointe matin` (7h-9h), `journée` (10h-16h), `pointe soir` (17h-19h), `soirée` (20h-23h), selon l'heure pleine (6h59 = nuit). Découpage avec les heures de pointe, PR #31 (WP3-07). |
+| `tranche_horaire` | `nuit` (0h-6h), `pointe matin` (7h-9h), `journée` (10h-16h), `pointe soir` (17h-19h), `soirée` (20h-23h), selon l'heure pleine (6h59 = nuit). `Unknown` si l'heure manque (aucun cas sur propre-v3). Découpage avec les heures de pointe, PR #31 (WP3-07). |
 | `grav` | Gravité de l'usager : 1 indemne, 2 tué, 3 blessé hospitalisé, 4 blessé léger, -1 non renseigné. Libellés dans `ref_gravite`. |
 | `nb_indemnes`, `nb_tues`, `nb_blesses_hospitalises`, `nb_blesses_legers`, `nb_grav_non_renseignee` | Compteurs à 0 ou 1 : exactement un vaut 1 par ligne. Dans Power BI, une simple somme donne le nombre de tués, de blessés… |
 | `age_accident` | Âge au moment de l'accident (année - année de naissance). Vide si absurde (< 0 ou > 120). |
@@ -385,8 +385,14 @@ Trois tables permettent de savoir ce qui est chargé :
 - **`journal_chargement`** : une ligne par table et par chargement (`etl_batch_id`, `dt_chargement`,
   `table_nom`, `nb_lignes`, `statut` OK ou ECHEC, `duree_secondes`, `commit_git`, `version_wp2`,
   `message`). L'historique est conservé.
-- **`rejets`** : les usagers chargés avec une clé -1, et la raison (`motif`). Aucune ligne n'est
-  supprimée du fait. Historique conservé.
+- **`rejets`** : les usagers chargés avec une clé -1, et la raison (`motif`). Malgré son nom, cette
+  table ne contient **pas** de lignes écartées : aucune ligne n'est supprimée du fait, ce sont des
+  lignes rattachées au membre Unknown. En anglais (rapport) : « rows defaulted to the Unknown member »,
+  pas « rejected rows ». Historique conservé.
+
+`journal_chargement` et `rejets` gardent **tous** les chargements : pour le dernier, filtrer sur le
+plus grand `etl_batch_id` (requêtes R10 et R11). `etl_batch_id` est l'horodatage du chargement à la
+seconde (`AAAAMMJJhhmmss`).
 
 ```sql
 -- R10. Dernier chargement
@@ -441,3 +447,4 @@ Accidents et tués par année (requête R1, France entière) :
 |---|---|---|
 | 1.0 | 05/12/2026 | Première version, après le premier chargement réel (propre-v3) |
 | 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
+| 1.2 | 06/12/2026 | Remarques d'Abderrahmane (PR #30) : sens de la table rejets, historique du journal. Tranche `Unknown` |
