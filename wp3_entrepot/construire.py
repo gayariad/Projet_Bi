@@ -179,8 +179,14 @@ def dim_date(annees):
     return d
 
 
+TRANCHES_HORAIRES = ["nuit", "pointe matin", "journée", "pointe soir", "soirée", "Unknown"]
+
+
 def tranche_horaire(h):
-    # découpage avec les heures de pointe (demandé par Maxime)
+    # attention si l'heure manque, h vaut NaN et toutes les comparaisons sont fausses
+    # -> sans ce test on tomberait dans "soirée"
+    if pd.isna(h):
+        return "Unknown"
     if h <= 6:
         return "nuit"
     elif h <= 9:
@@ -485,6 +491,8 @@ def verifier(t, tables):
             erreurs.append(f"fait_usager.{cle} pointe vers des lignes absentes de {nom_dim}")
     if not fu["grav"].isin(REF_GRAVITE["code"]).all():
         erreurs.append("fait_usager.grav a des codes absents de ref_gravite")
+    if not fu["tranche_horaire"].isin(TRANCHES_HORAIRES).all():
+        erreurs.append("fait_usager.tranche_horaire a des valeurs inattendues")
 
     # la 1re colonne de chaque dim / fait = sa clé, elle doit être unique
     for nom, table in tables.items():

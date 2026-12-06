@@ -54,7 +54,7 @@ On suit le schéma v05, on n'a rien ajouté ni enlevé.
 - Chaque dimension a une ligne -1 "Unknown". Aucune clé du fait n'est vide : quand la valeur manque, elle pointe sur -1. Pour l'instant ça arrive pour 22 usagers dont le véhicule n'a aucune info.
 - grav vide (419 usagers) devient -1, comme ça elle pointe toujours sur ref_gravite.
 - gravite_max dans la vue : on ne peut pas faire un MAX(grav) parce que les codes ne sont pas dans l'ordre de gravité (2 = tué, 3 = hospitalisé, 4 = léger, 1 = indemne). On passe par un classement : tué, puis hospitalisé, puis léger, puis indemne.
-- Tranche horaire : nuit (0h-6h), pointe matin (7h-9h), journée (10h-16h), pointe soir (17h-19h), soirée (20h-23h). Au début on avait juste matin / après-midi mais on perdait les heures de pointe.
+- Tranche horaire : nuit (00:00-06:59), pointe matin (07:00-09:59), journée (10:00-16:59), pointe soir (17:00-19:59), soirée (20:00-23:59). Si l'heure manque on met Unknown (pour l'instant ça n'arrive pas dans les données du WP2). Au début on avait juste matin / après-midi mais on perdait les heures de pointe.
 - La clé fait_usager_id est donnée après un tri sur toutes les colonnes, comme dans notre réponse au contrat WP2. Elle ne bouge pas tant que la livraison du WP2 est la même.
 - On ne supprime aucune ligne. Les doublons sont juste signalés (doublon_suspect du WP2, copie_doublon de notre côté). Pour dédoublonner, il faut filtrer sur copie_doublon = FALSE.
 
