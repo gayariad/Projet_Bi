@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from commun.recuperer_donnees import RACINE, creer_engine
+from wp3_entrepot.journal import controler_livraison, lister_rejets, suivi_chargement
 from wp3_entrepot.population import completer_lieu, ref_population_dep
 from wp2_nettoyage.pipeline import donnees_propres
 
@@ -523,8 +524,10 @@ def main():
     args = parser.parse_args()
 
     t = donnees_propres(rafraichir=args.rafraichir)
+    version_wp2 = controler_livraison(t)  # WP3-09 : contrôle de livraison WP3-06
     tables = construire(t)
     verifier(t, tables)
+    rejets = lister_rejets(tables)  # WP3-09
 
     for nom, df in tables.items():
         print(f"{SCHEMA}.{nom:<16}{len(df):>9} lignes  {df.shape[1]:>3} colonnes")
@@ -533,9 +536,10 @@ def main():
         print("Mode test, rien n'est écrit")
         return
 
-    # engine.begin() = une seule transaction, si ça plante en route rien n'est modifié
+    # une seule transaction, si ça plante en route rien n'est modifié
+    # suivi_chargement (WP3-09) = engine.begin() + journal_chargement et rejets
     engine = creer_engine("URL_ETL_WP3")
-    with engine.begin() as conn:
+    with suivi_chargement(engine, tables, rejets, version_wp2, hash_commit()) as conn:
         # la vue dépend de fait_usager, Postgres refuse de remplacer la table si la vue existe
         conn.exec_driver_sql("DROP VIEW IF EXISTS entrepot.v_accidents")
 
