@@ -76,9 +76,20 @@ def test_dim_date_un_jour_par_ligne(dd):
 
 def test_dim_date_colonnes_du_schema(dd):
     attendues = {
-        "date_id", "date_accident", "annee", "trimestre", "mois", "nom_mois", "semaine_iso",
+        "date_id",
+        "date_accident",
+        "annee",
+        "trimestre",
+        "mois",
+        "nom_mois",
+        "semaine_iso",
         "annee_iso",
-        "jour", "jour_semaine", "nom_jour", "est_weekend", "est_ferie", "saison",
+        "jour",
+        "jour_semaine",
+        "nom_jour",
+        "est_weekend",
+        "est_ferie",
+        "saison",
         "vacances_scolaires",
     }
     assert attendues <= set(dd.columns)
