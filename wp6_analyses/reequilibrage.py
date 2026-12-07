@@ -4,6 +4,9 @@ Suit le protocole commun v1.1 avec la table, le découpage et la préparation du
 (wp5_analyses/preparation.py) : une ligne par accident de métropole, 80/20 stratifié,
 graine 42, seuil choisi au meilleur F1, rappel des accidents graves comme métrique principale.
 
+Décision (validée par le chef de WP6) : les 5 stratégies sont à égalité ; on retient
+le poids de classe (class_weight="balanced"), plus stable, avec un seuil moyen de 0,449.
+
 Lancement depuis la racine du repo :
     python -m wp6_analyses.reequilibrage --echantillon 3000 --graines 2   (essai rapide)
     python -m wp6_analyses.reequilibrage                                  (tout l'apprentissage)
