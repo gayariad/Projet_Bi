@@ -2,7 +2,8 @@
 
 **Pour qui :** le WP4 (Power BI) et les WP5 à WP7 (modèles), et toute personne qui interroge l'entrepôt.
 **But :** écrire une requête juste sans avoir à demander au WP3.
-**Données décrites :** livraison `propre-v3` du WP2, chargée le 05/12/2026 (chargement n° `20261205155407`).
+**Données décrites :** livraison `propre-v3` du WP2. Premier chargement le 05/12/2026, rechargé à chaque
+changement de l'entrepôt (numéro du dernier chargement : requête R11).
 **Rédigé par :** Mouad Sahraoui Doukkali (WP3-13). Relecture : chef du WP3.
 
 Ce guide explique comment **utiliser** l'entrepôt. La construction est décrite dans
@@ -78,7 +79,8 @@ Schéma en étoile : une table de faits au centre, six dimensions autour, et des
 
 Toutes les jointures se font sur la clé de la dimension : `fait_usager.date_id = dim_date.date_id`,
 `fait_usager.lieu_id = dim_lieu.lieu_id`, et ainsi de suite. `grav` se joint sur
-`ref_gravite.code`. Dans Power BI : relations un-à-plusieurs, direction de filtre simple,
+`ref_gravite.code`. Ces liens sont déclarés dans la base (clés étrangères d'`opti.sql`, WP3-11) :
+Power BI peut les détecter seul. Relations un-à-plusieurs, direction de filtre simple,
 de la dimension vers le fait.
 
 **Types :** dans PostgreSQL, tous les codes et compteurs sont en `bigint` (le schéma v06 prévoyait
@@ -97,11 +99,12 @@ de la dimension vers le fait.
 | `num_acc` | Identifiant BAAC de l'accident. Sert à compter les accidents et au découpage train/test des WP5-7 (sur `num_acc`, schéma `protocole`). |
 | `id_vehicule`, `id_usager` | Identifiants BAAC du véhicule et de l'usager. `id_usager` est vide en 2019-2020. |
 | `annee_source` | Année de l'accident (= `dim_date.annee`). |
-| `heure_accident` | Heure (type `time`). |
+| `heure_accident` | Heure exacte (type `time`). |
+| `heure` | Heure seule, de 0 à 23 (vide si l'heure manque). Pour la carte de chaleur jour × heure du KPI 14 (requête R10). |
 | `tranche_horaire` | `nuit` (0h-6h), `pointe matin` (7h-9h), `journée` (10h-16h), `pointe soir` (17h-19h), `soirée` (20h-23h), selon l'heure pleine (6h59 = nuit). `Unknown` si l'heure manque (aucun cas sur propre-v3). Découpage avec les heures de pointe, PR #31 (WP3-07). |
 | `grav` | Gravité de l'usager : 1 indemne, 2 tué, 3 blessé hospitalisé, 4 blessé léger, -1 non renseigné. Libellés dans `ref_gravite`. |
 | `nb_indemnes`, `nb_tues`, `nb_blesses_hospitalises`, `nb_blesses_legers`, `nb_grav_non_renseignee` | Compteurs à 0 ou 1 : exactement un vaut 1 par ligne. Dans Power BI, une simple somme donne le nombre de tués, de blessés… |
-| `age_accident` | Âge au moment de l'accident (année - année de naissance). Vide si absurde (< 0 ou > 120). |
+| `age_accident` | Âge au moment de l'accident (année - année de naissance). Vide si absurde (< 0 ou > 120). Depuis 2021, les usagers en fuite n'ont pas d'année de naissance, donc pas d'âge. |
 | `doublon_suspect` | Indicateur du WP2 (voir règle 2). |
 | `copie_doublon` | Indicateur du WP3 : vrai pour les 739 copies en plus (voir règle 2). |
 | `latitude`, `longitude` | Coordonnées de l'accident. |
@@ -120,12 +123,13 @@ Un jour par ligne, du 01/01/2019 au 31/12/2024, plus la ligne -1. `date_id` vaut
 | Colonne | Contenu |
 |---|---|
 | `date_accident` | La date. |
-| `annee`, `trimestre`, `mois`, `nom_mois`, `semaine_iso`, `jour` | Découpage du calendrier. Pour trier les mois dans Power BI, trier `nom_mois` par `mois`. |
-| `jour_semaine` | 1 = lundi … 7 = dimanche. |
+| `annee`, `trimestre`, `mois`, `nom_mois`, `jour` | Découpage du calendrier. Dans Power BI, trier `nom_mois` par `mois`. |
+| `semaine_iso`, `annee_iso` | Numéro de semaine ISO et l'année à laquelle cette semaine appartient. Le 01/01/2021 est en semaine 53 de **2020**, le 31/12/2024 en semaine 1 de **2025**. Pour un graphique par semaine, utiliser (`annee_iso`, `semaine_iso`), jamais (`annee`, `semaine_iso`). |
+| `jour_semaine`, `nom_jour` | 1 = lundi … 7 = dimanche, et le nom du jour (`lundi` … `dimanche`). **Dans Power BI, trier `nom_jour` par `jour_semaine`** (Outils de colonne → Trier par colonne), sinon les jours s'affichent par ordre alphabétique (heatmap du KPI 14). |
 | `est_weekend` | Samedi ou dimanche. |
 | `est_ferie` | Les 11 jours fériés nationaux. Les jours propres à l'Alsace-Moselle et aux DROM n'y sont pas. |
 | `saison` | Saison météorologique : hiver (déc.-fév.), printemps (mars-mai), été (juin-août), automne (sept.-nov.). |
-| `vacances_scolaires` | **Vide pour l'instant** (pas encore de calendrier par zone). |
+| `vacances_scolaires` | Vrai si **au moins une** zone (A, B ou C) est en vacances ce jour-là, d'après le calendrier officiel du ministère : Toussaint, Noël, hiver, printemps, été (sans le pont de l'Ascension). La Corse et l'outre-mer ne sont pas pris en compte. Les fermetures d'écoles du confinement 2020 ne sont pas des vacances (faux). Entre 137 et 153 jours par an. |
 
 ### dim_lieu (24 397 lignes)
 
@@ -350,6 +354,17 @@ INNER JOIN entrepot.dim_lieu AS l ON f.lieu_id = l.lieu_id
 WHERE f.nb_tues = 1 AND f.coordonnees_suspectes = FALSE AND l.metropole = TRUE;
 ```
 
+**R10. Carte de chaleur jour × heure (KPI 14)**
+
+```sql
+SELECT d.jour_semaine, d.nom_jour, f.heure, COUNT(DISTINCT f.num_acc) AS nb_accidents
+FROM entrepot.fait_usager AS f
+INNER JOIN entrepot.dim_date AS d ON f.date_id = d.date_id
+WHERE f.heure IS NOT NULL
+GROUP BY d.jour_semaine, d.nom_jour, f.heure
+ORDER BY d.jour_semaine, f.heure;
+```
+
 ## 6. Limites connues des données
 
 | Sujet | Ce qu'il faut savoir |
@@ -366,7 +381,8 @@ WHERE f.nb_tues = 1 AND f.coordonnees_suspectes = FALSE AND l.metropole = TRUE;
 | VMA | Seuil de `vma_suspecte` provisoire. `vma` est gardée telle quelle. |
 | `lartpc` | Non chargée dans l'entrepôt (vide à 99,8 % dans la source). |
 | Populations | 2024 et Mayotte provisoires. Rien pour les collectivités d'outre-mer. Communes : un seul millésime (2023). |
-| `vacances_scolaires` | Vide pour l'instant. |
+| `vacances_scolaires` | Vrai dès qu'une seule zone est en vacances (137 à 153 jours par an) : l'écart « vacances / hors vacances » est dilué. La zone de chaque département n'est pas encore rattachée. À signaler dans le rapport. |
+| `nom_jour`, `nom_mois`, `saison` | En français seulement pour l'instant (pas de version anglaise). |
 | Année 2020 | Moins d'accidents à cause des confinements (Covid-19) : année atypique pour les tendances. |
 | `groupe_vehicule` | Regroupement proposé par le WP3, susceptible d'évoluer : vérifier ce guide après chaque mise à jour. |
 
@@ -377,7 +393,12 @@ L'entrepôt est entièrement reconstruit à chaque nouvelle livraison du WP2, av
 
 1. relance le contrôle de livraison du WP3-06 et s'arrête s'il échoue ;
 2. construit et vérifie toutes les tables ;
-3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place.
+3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place ;
+4. supprime `fait_usager` en premier (il porte les clés étrangères vers les dimensions), puis les
+   dimensions, puis les tables de référence ;
+5. relance `opti.sql` (WP3-11) à la fin, dans la même transaction : clés primaires, clés étrangères,
+   contrôles métier et index. L'entrepôt n'est donc jamais visible sans ses index. Si une donnée
+   ne respecte pas un contrôle, le chargement échoue, rien n'est modifié, et le journal note ECHEC.
 
 Trois tables permettent de savoir ce qui est chargé :
 
@@ -391,17 +412,17 @@ Trois tables permettent de savoir ce qui est chargé :
   pas « rejected rows ». Historique conservé.
 
 `journal_chargement` et `rejets` gardent **tous** les chargements : pour le dernier, filtrer sur le
-plus grand `etl_batch_id` (requêtes R10 et R11). `etl_batch_id` est l'horodatage du chargement à la
+plus grand `etl_batch_id` (requêtes R11 et R12). `etl_batch_id` est l'horodatage du chargement à la
 seconde (`AAAAMMJJhhmmss`).
 
 ```sql
--- R10. Dernier chargement
+-- R11. Dernier chargement
 SELECT etl_batch_id, dt_chargement, table_nom, nb_lignes, statut
 FROM entrepot.journal_chargement
 WHERE etl_batch_id = (SELECT MAX(etl_batch_id) FROM entrepot.journal_chargement)
 ORDER BY table_nom;
 
--- R11. Rejets du dernier chargement
+-- R12. Rejets du dernier chargement
 SELECT motif, COUNT(*) AS nb
 FROM entrepot.rejets
 WHERE etl_batch_id = (SELECT MAX(etl_batch_id) FROM entrepot.rejets)
@@ -411,7 +432,7 @@ GROUP BY motif;
 Si un dashboard affiche des chiffres différents d'un jour à l'autre, regarder d'abord ces deux requêtes :
 l'entrepôt a peut-être été rechargé avec une nouvelle version du WP2.
 
-## 8. Chiffres de référence (propre-v3, chargement du 05/12/2026)
+## 8. Chiffres de référence (propre-v3)
 
 Pour vérifier qu'une requête ou un dashboard est juste :
 
@@ -448,3 +469,4 @@ Accidents et tués par année (requête R1, France entière) :
 | 1.0 | 05/12/2026 | Première version, après le premier chargement réel (propre-v3) |
 | 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
 | 1.2 | 06/12/2026 | Remarques d'Abderrahmane (PR #30) : sens de la table rejets, historique du journal. Tranche `Unknown` |
+| 1.3 | 07/12/2026 | Colonnes du WP3-08 (PR #33) : `heure`, `nom_jour`, `annee_iso`, `vacances_scolaires`. Tri de `nom_jour` dans Power BI, requête R10 (heatmap). Rechargement : ordre de suppression et `opti.sql` automatique |
