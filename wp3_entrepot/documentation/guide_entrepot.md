@@ -79,8 +79,7 @@ Schéma en étoile : une table de faits au centre, six dimensions autour, et des
 
 Toutes les jointures se font sur la clé de la dimension : `fait_usager.date_id = dim_date.date_id`,
 `fait_usager.lieu_id = dim_lieu.lieu_id`, et ainsi de suite. `grav` se joint sur
-`ref_gravite.code`. Ces liens sont déclarés dans la base (clés étrangères d'`opti.sql`, WP3-11) :
-Power BI peut les détecter seul. Relations un-à-plusieurs, direction de filtre simple,
+`ref_gravite.code`. Dans Power BI : relations un-à-plusieurs, direction de filtre simple,
 de la dimension vers le fait.
 
 **Types :** dans PostgreSQL, tous les codes et compteurs sont en `bigint` (le schéma v06 prévoyait
@@ -393,12 +392,7 @@ L'entrepôt est entièrement reconstruit à chaque nouvelle livraison du WP2, av
 
 1. relance le contrôle de livraison du WP3-06 et s'arrête s'il échoue ;
 2. construit et vérifie toutes les tables ;
-3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place ;
-4. supprime `fait_usager` en premier (il porte les clés étrangères vers les dimensions), puis les
-   dimensions, puis les tables de référence ;
-5. relance `opti.sql` (WP3-11) à la fin, dans la même transaction : clés primaires, clés étrangères,
-   contrôles métier et index. L'entrepôt n'est donc jamais visible sans ses index. Si une donnée
-   ne respecte pas un contrôle, le chargement échoue, rien n'est modifié, et le journal note ECHEC.
+3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place.
 
 Trois tables permettent de savoir ce qui est chargé :
 
@@ -469,4 +463,4 @@ Accidents et tués par année (requête R1, France entière) :
 | 1.0 | 05/12/2026 | Première version, après le premier chargement réel (propre-v3) |
 | 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
 | 1.2 | 06/12/2026 | Remarques d'Abderrahmane (PR #30) : sens de la table rejets, historique du journal. Tranche `Unknown` |
-| 1.3 | 07/12/2026 | Colonnes du WP3-08 (PR #33) : `heure`, `nom_jour`, `annee_iso`, `vacances_scolaires`. Tri de `nom_jour` dans Power BI, requête R10 (heatmap). Rechargement : ordre de suppression et `opti.sql` automatique |
+| 1.3 | 07/12/2026 | Colonnes du WP3-08 (PR #33) : `heure`, `nom_jour`, `annee_iso`, `vacances_scolaires`. Tri de `nom_jour` dans Power BI, requête R10 (heatmap) |
