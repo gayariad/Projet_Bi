@@ -551,12 +551,17 @@ def main():
     engine = creer_engine("URL_ETL_WP3")
     with suivi_chargement(engine, tables, rejets, version_wp2, hash_commit()) as conn:
         # la vue dépend de fait_usager, Postgres refuse de remplacer la table si la vue existe
-        conn.exec_driver_sql("DROP VIEW IF EXISTS entrepot.v_accidents")
+        noms_tables = ", ".join(f"{SCHEMA}.{nom}" for nom in tables)
+        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {noms_tables} CASCADE;")
 
         for nom, df in tables.items():
             df.to_sql(nom, conn, schema=SCHEMA, if_exists="replace", index=False, chunksize=50000)
 
         conn.exec_driver_sql(VUE_ACCIDENTS)
+
+        # Contraintes, index et vues analytiques
+        chemin_opti = Path(__file__).parent / "opti.sql"
+        conn.exec_driver_sql(chemin_opti.read_text(encoding="utf-8"))
 
         version = pd.DataFrame([{"date": datetime.now(), "commit": hash_commit()}])
         version.to_sql("version", conn, schema=SCHEMA, if_exists="replace", index=False)
