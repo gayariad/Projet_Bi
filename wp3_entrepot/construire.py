@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from commun.recuperer_donnees import RACINE, creer_engine
+from wp3_entrepot.calendrier_scolaire import vacances_scolaires
 from wp3_entrepot.journal import controler_livraison, lister_rejets, suivi_chargement
 from wp3_entrepot.population import completer_lieu, ref_population_dep
 from wp2_nettoyage.pipeline import donnees_propres
@@ -107,6 +108,8 @@ MOIS = [
     "décembre",
 ]
 
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
 TRANCHES_AGE = ["0-14", "15-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"]
 BORNES_AGE = [-1, 14, 17, 24, 34, 44, 54, 64, 74, 120]  # -1 pour que les bébés (0 an) passent
 
@@ -171,12 +174,16 @@ def dim_date(annees):
     d["mois"] = jours.month
     d["nom_mois"] = [MOIS[m - 1] for m in jours.month]
     d["semaine_iso"] = jours.isocalendar().week.to_numpy()
+    # année de la semaine ISO : le 01/01/2021 est en semaine 53 de 2020, pas de 2021
+    d["annee_iso"] = jours.isocalendar().year.to_numpy()
     d["jour"] = jours.day
     d["jour_semaine"] = jours.day_of_week + 1  # 1 = lundi
+    d["nom_jour"] = [JOURS[j] for j in jours.day_of_week]
     d["est_weekend"] = jours.day_of_week >= 5
     d["est_ferie"] = [j in feries for j in jours.date]
     d["saison"] = [saison(m) for m in jours.month]
-    d["vacances_scolaires"] = pd.NA  # TODO : trouver le calendrier par zone (A/B/C)
+    # au moins une zone (A, B ou C) en vacances, voir calendrier_scolaire.py
+    d["vacances_scolaires"] = vacances_scolaires(jours)
     return d
 
 
@@ -277,6 +284,8 @@ def preparer_accidents(t):
 
     acc["date_id"] = acc["date_accident"].dt.strftime("%Y%m%d").astype(int)
     acc["heure_accident"] = acc["datetime_accident"].dt.time
+    # 0 à 23, pour la heatmap jour x heure (KPI 14) ; Int64 = reste un entier même si vide
+    acc["heure"] = acc["datetime_accident"].dt.hour.astype("Int64")
     acc["tranche_horaire"] = [tranche_horaire(h) for h in acc["datetime_accident"].dt.hour]
 
     acc = acc.sort_values("num_acc").reset_index(drop=True)
@@ -325,7 +334,7 @@ def preparer_usagers(t):
 def fait_usager(usagers, accidents, vehicules):
     # on récupère ce qui vient de l'accident, puis la clé du véhicule
     cols_acc = ["num_acc", "date_id", "lieu_id", "conditions_id", "route_id"]
-    cols_acc += ["heure_accident", "tranche_horaire", "latitude", "longitude"]
+    cols_acc += ["heure_accident", "heure", "tranche_horaire", "latitude", "longitude"]
     cols_acc += ["coordonnees_suspectes", "vma_suspecte"]
     df = usagers.merge(accidents[cols_acc], on="num_acc", how="left", validate="many_to_one")
 
@@ -362,6 +371,7 @@ def fait_usager(usagers, accidents, vehicules):
         "id_usager",
         "annee",
         "heure_accident",
+        "heure",
         "tranche_horaire",
         "grav",
         "nb_indemnes",
@@ -541,12 +551,17 @@ def main():
     engine = creer_engine("URL_ETL_WP3")
     with suivi_chargement(engine, tables, rejets, version_wp2, hash_commit()) as conn:
         # la vue dépend de fait_usager, Postgres refuse de remplacer la table si la vue existe
-        conn.exec_driver_sql("DROP VIEW IF EXISTS entrepot.v_accidents")
+        noms_tables = ", ".join(f"{SCHEMA}.{nom}" for nom in tables)
+        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {noms_tables} CASCADE;")
 
         for nom, df in tables.items():
             df.to_sql(nom, conn, schema=SCHEMA, if_exists="replace", index=False, chunksize=50000)
 
         conn.exec_driver_sql(VUE_ACCIDENTS)
+
+        # Contraintes, index et vues analytiques
+        chemin_opti = Path(__file__).parent / "opti.sql"
+        conn.exec_driver_sql(chemin_opti.read_text(encoding="utf-8"))
 
         version = pd.DataFrame([{"date": datetime.now(), "commit": hash_commit()}])
         version.to_sql("version", conn, schema=SCHEMA, if_exists="replace", index=False)
