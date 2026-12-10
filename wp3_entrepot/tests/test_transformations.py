@@ -12,7 +12,12 @@ from itertools import pairwise
 import pandas as pd
 import pytest
 
-from wp3_entrepot.calendrier_scolaire import VACANCES, vacances_scolaires, zones_en_vacances
+from wp3_entrepot.calendrier_scolaire import (
+    VACANCES,
+    generer_depuis_csv,
+    vacances_scolaires,
+    zones_en_vacances,
+)
 from wp3_entrepot.construire import (
     INCONNU,
     TRANCHES_AGE,
@@ -87,6 +92,9 @@ def test_dim_date_colonnes_du_schema(dd):
         "jour",
         "jour_semaine",
         "nom_jour",
+        "nom_jour_en",
+        "nom_mois_en",
+        "saison_en",
         "est_weekend",
         "est_ferie",
         "saison",
@@ -135,6 +143,20 @@ def test_saison():
     assert [saison(m) for m in range(1, 13)] == (
         ["hiver"] * 2 + ["printemps"] * 3 + ["été"] * 3 + ["automne"] * 3 + ["hiver"]
     )
+
+
+def test_libelles_anglais(dd):
+    ligne = dd.set_index("date_id").loc[20240101]
+    assert (ligne["nom_jour_en"], ligne["nom_mois_en"], ligne["saison_en"]) == (
+        "Monday",
+        "January",
+        "winter",
+    )
+    for col in ["nom_jour_en", "nom_mois_en", "saison_en"]:
+        assert dd[col].notna().all()
+    # une seule traduction par libellé français
+    assert (dd.groupby("nom_jour")["nom_jour_en"].nunique() == 1).all()
+    assert (dd.groupby("saison")["saison_en"].nunique() == 1).all()
 
 
 def test_nom_jour(dd):
@@ -205,6 +227,28 @@ def test_zones_decalees_en_hiver():
     assert (z["A"], z["B"], z["C"]) == (False, False, True)
 
 
+def test_printemps_2020_zones_b_et_c():
+    # vérifié dans le CSV du ministère : C (Paris...) du 4 au 20/04, B du 11 au 27/04
+    assert ("2020-04-04", "2020-04-20") in VACANCES["C"]
+    assert ("2020-04-11", "2020-04-27") in VACANCES["B"]
+
+
+def test_generer_depuis_csv_dates_en_utc(tmp_path, capsys):
+    # même vacances écrites en heure de Paris et en UTC : le résultat doit être identique
+    entete = "Description;Population;Date de début;Date de fin;Académies;Zones;annee_scolaire\n"
+    paris = "Vacances de Printemps;-;2020-04-04T00:00:00+02:00;2020-04-20T00:00:00+02:00;"
+    utc = "Vacances de Printemps;-;2020-04-03T22:00:00+00:00;2020-04-19T22:00:00+00:00;"
+    for nom, ligne in [("paris.csv", paris), ("utc.csv", utc)]:
+        (tmp_path / nom).write_text(entete + ligne + "Paris;Zone C;2019-2020\n", encoding="utf-8")
+
+    generer_depuis_csv(tmp_path / "paris.csv", ["2019-2020"])
+    sortie_paris = capsys.readouterr().out
+    generer_depuis_csv(tmp_path / "utc.csv", ["2019-2020"])
+    sortie_utc = capsys.readouterr().out
+    assert '("2020-04-04", "2020-04-20")' in sortie_paris
+    assert sortie_utc == sortie_paris
+
+
 def test_periodes_bien_formees():
     for zone, periodes in VACANCES.items():
         assert len(periodes) == 35, zone  # 5 périodes x 7 années scolaires
@@ -257,6 +301,30 @@ def test_preparer_accidents_heure():
     assert len(acc) == 2  # le lieu secondaire n'est pas repris
     assert list(acc["heure"]) == [0, 17]
     assert list(acc["date_id"]) == [20240101, 20240102]
+
+
+def test_preparer_accidents_heure_vide():
+    # datetime_accident vide : heure NULL et tranche "Unknown", sans planter
+    t = {
+        "caracteristiques": pd.DataFrame(
+            {
+                "num_acc": ["202400000001"],
+                "annee": [2024],
+                "date_accident": pd.to_datetime(["2024-01-01"]),
+                "datetime_accident": pd.to_datetime([None]),
+                "lat": [48.8],
+                "long": [2.3],
+            }
+        ),
+        "lieux": pd.DataFrame(
+            {"num_acc": ["202400000001"], "annee": [2024], "catr": [1], "lieu_principal": [True]}
+        ),
+    }
+    acc = preparer_accidents(t)
+    assert pd.isna(acc.loc[0, "heure"])
+    assert pd.isna(acc.loc[0, "heure_accident"])
+    assert acc.loc[0, "tranche_horaire"] == "Unknown"
+    assert pd.api.types.is_integer_dtype(acc["heure"])
 
 
 # ---------- âge et tranches d'âge ----------

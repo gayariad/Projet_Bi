@@ -110,6 +110,24 @@ MOIS = [
 
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
+# libellés anglais (le rapport et les livrables sont en anglais)
+MOIS_EN = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+JOURS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+SAISONS_EN = {"hiver": "winter", "printemps": "spring", "été": "summer", "automne": "autumn"}
+
 TRANCHES_AGE = ["0-14", "15-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"]
 BORNES_AGE = [-1, 14, 17, 24, 34, 44, 54, 64, 74, 120]  # -1 pour que les bébés (0 an) passent
 
@@ -173,15 +191,18 @@ def dim_date(annees):
     d["trimestre"] = jours.quarter
     d["mois"] = jours.month
     d["nom_mois"] = [MOIS[m - 1] for m in jours.month]
+    d["nom_mois_en"] = [MOIS_EN[m - 1] for m in jours.month]
     d["semaine_iso"] = jours.isocalendar().week.to_numpy()
     # année de la semaine ISO : le 01/01/2021 est en semaine 53 de 2020, pas de 2021
     d["annee_iso"] = jours.isocalendar().year.to_numpy()
     d["jour"] = jours.day
     d["jour_semaine"] = jours.day_of_week + 1  # 1 = lundi
     d["nom_jour"] = [JOURS[j] for j in jours.day_of_week]
+    d["nom_jour_en"] = [JOURS_EN[j] for j in jours.day_of_week]
     d["est_weekend"] = jours.day_of_week >= 5
     d["est_ferie"] = [j in feries for j in jours.date]
     d["saison"] = [saison(m) for m in jours.month]
+    d["saison_en"] = d["saison"].map(SAISONS_EN)
     # au moins une zone (A, B ou C) en vacances, voir calendrier_scolaire.py
     d["vacances_scolaires"] = vacances_scolaires(jours)
     return d
