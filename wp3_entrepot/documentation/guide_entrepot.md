@@ -74,12 +74,14 @@ Schéma en étoile : une table de faits au centre, six dimensions autour, et des
                             |
                      ref_gravite (grav)
 
-   Hors étoile : v_accidents (vue), ref_modalites, journal_chargement, rejets, version
+   Hors étoile : v_accidents et 5 vues analytiques (WP3-11), ref_modalites, journal_chargement,
+   rejets, version
 ```
 
 Toutes les jointures se font sur la clé de la dimension : `fait_usager.date_id = dim_date.date_id`,
 `fait_usager.lieu_id = dim_lieu.lieu_id`, et ainsi de suite. `grav` se joint sur
-`ref_gravite.code`. Dans Power BI : relations un-à-plusieurs, direction de filtre simple,
+`ref_gravite.code`. Ces liens sont déclarés dans la base (clés étrangères d'`opti.sql`, WP3-11) :
+Power BI peut les détecter seul. Relations un-à-plusieurs, direction de filtre simple,
 de la dimension vers le fait.
 
 **Types :** dans PostgreSQL, tous les codes et compteurs sont en `bigint` (le schéma v06 prévoyait
@@ -229,7 +231,32 @@ Une ligne par accident, calculée depuis `fait_usager` : `num_acc`, `nb_vehicule
 - `nb_accidents` vaut toujours 1 (une ligne = un accident) : `COUNT(*)` sur la vue donne le nombre
   d'accidents.
 - **La vue n'a ni date ni lieu.** Pour filtrer par année, département, etc., partir de
-  `fait_usager` avec `COUNT(DISTINCT num_acc)` (requêtes R1 et R2).
+  `fait_usager` avec `COUNT(DISTINCT num_acc)` (requêtes R1 et R2), ou d'une vue analytique.
+
+### Les 5 vues analytiques (WP3-11, `opti.sql`)
+
+Des tableaux déjà agrégés, prêts pour Power BI. Elles sont recréées à chaque chargement.
+
+| Vue | Une ligne par | Contenu | KPI visés |
+|---|---|---|---|
+| `v_departement_annee` | département × année | accidents, accidents mortels, tués, blessés, population, taux de tués par million d'habitants, taux d'accidents pour 100 000 habitants | évolution annuelle, carte, taux |
+| `v_commune` | commune | accidents, accidents mortels, tués, blessés, `population_com_2023` | communes les plus touchées |
+| `v_temporel` | année × mois × jour × heure (avec week-end, férié, saison, vacances, tranche horaire) | accidents, accidents mortels, tués, blessés | saisonnalité, jours, heures |
+| `v_route_condition` | année × route (`catr`, `agg`, `vma`, `surf`) × conditions (`lum`, `atm`, `col`) | accidents, accidents mortels, tués, blessés, % d'accidents mortels | route, VMA, météo, luminosité, collision |
+| `v_usager_vehicule` | année × profil d'usager × type de véhicule | **usagers** (pas accidents), tués, blessés, indemnes, % de tués parmi les usagers | vulnérabilité par usager et véhicule |
+
+À savoir avant de les utiliser :
+
+- Les **copies en plus** (`copie_doublon`) sont **exclues**, ainsi que les lignes à clé -1 de la
+  dimension de la vue. Les tués et blessés peuvent donc être un peu plus bas que sur `fait_usager`.
+  `v_usager_vehicule` garde les 22 usagers à véhicule inconnu (-1).
+- **Accident mortel** = accident avec au moins un tué.
+- Dans `v_departement_annee`, `v_commune`, `v_temporel` et `v_route_condition`, chaque accident est
+  dans une seule ligne : on peut **additionner** `nb_accidents` dans Power BI. Dans `v_usager_vehicule`,
+  on compte des usagers, pas des accidents.
+- Les taux de `v_departement_annee` sont vides pour les collectivités d'outre-mer (pas de population).
+  Ne pas faire la moyenne des taux entre départements : recalculer à partir des sommes.
+- `v_route_condition` et `v_usager_vehicule` n'ont que les libellés **anglais** (`libelle_..._en`).
 
 ## 5. Requêtes types
 
@@ -391,7 +418,14 @@ L'entrepôt est entièrement reconstruit à chaque nouvelle livraison du WP2, av
 
 1. relance le contrôle de livraison du WP3-06 et s'arrête s'il échoue ;
 2. construit et vérifie toutes les tables ;
-3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place.
+3. remplace tout dans une seule transaction : en cas de panne, l'ancien entrepôt reste en place ;
+4. supprime les tables de l'entrepôt avec `CASCADE`, ce qui retire aussi les vues et les clés
+   étrangères qui en dépendent ;
+5. relance `opti.sql` (WP3-11) à la fin, dans la même transaction : clés primaires (dont
+   `ref_population_dep` et `ref_modalites`), clés étrangères, contrôles métier, index, les 5 vues
+   analytiques et les droits de lecture. L'entrepôt n'est donc jamais visible sans ses index.
+   Si une donnée ne respecte pas un contrôle, le chargement échoue, rien n'est modifié, et le
+   journal note ECHEC.
 
 Trois tables permettent de savoir ce qui est chargé :
 
@@ -463,4 +497,5 @@ Accidents et tués par année (requête R1, France entière) :
 | 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
 | 1.2 | 06/12/2026 | Remarques d'Abderrahmane (PR #30) : sens de la table rejets, historique du journal. Tranche `Unknown` |
 | 1.3 | 07/12/2026 | Colonnes du WP3-08 (PR #33) : `heure`, `nom_jour`, `annee_iso`, `vacances_scolaires`. Tri de `nom_jour` dans Power BI, requête R10 (heatmap) |
-| 1.4 | 10/12/2026 | Suivi du WP3-08 : libellés anglais `nom_jour_en`, `nom_mois_en`, `saison_en` dans `dim_date` |
+| 1.4 | 10/12/2026 | Suivi du WP3-08 (Maxime) : libellés anglais `nom_jour_en`, `nom_mois_en`, `saison_en` dans `dim_date` |
+| 1.5 | 11/12/2026 | Après la PR #38 (WP3-11) : les 5 vues analytiques, clés déclarées dans la base, rechargement avec `CASCADE` et `opti.sql` automatique |
