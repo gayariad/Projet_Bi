@@ -162,8 +162,12 @@ def generer_depuis_csv(chemin, annees_scolaires):
     d = d[d["annee_scolaire"].isin(annees_scolaires)]
     d = d[~d["Description"].str.contains("Pont")]
     d = d[d["Population"].isin(["-", "Élèves"])]  # été : on garde la rentrée des élèves
-    d["debut"] = d["Date de début"].str[:10]
-    d["reprise"] = d["Date de fin"].str[:10]
+    # les dates du ministère sont à minuit heure de Paris (ex : 2020-04-04T00:00:00+02:00) ;
+    # on repasse quand même en heure de Paris au cas où un export serait en UTC
+    # (2020-04-03T22:00:00+00:00 donnerait sinon la veille)
+    for col, nom in [("Date de début", "debut"), ("Date de fin", "reprise")]:
+        heure_paris = pd.to_datetime(d[col], utc=True).dt.tz_convert("Europe/Paris")
+        d[nom] = heure_paris.dt.strftime("%Y-%m-%d")
     d = d.drop_duplicates(["Zones", "annee_scolaire", "Description"])
     d = d.sort_values(["Zones", "debut"])
     for zone, g in d.groupby("Zones"):

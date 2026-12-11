@@ -86,7 +86,6 @@ Ensuite, avant d'écrire dans la vraie base, j'ai testé le script sur une base 
 
 ## A checker
 
-- vacances_scolaires est vide pour l'instant, il faut trouver un calendrier par zone.
 - dim_route fait environ 61 000 lignes, surtout à cause de la vitesse max. On pourra faire des tranches si c'est trop lourd.
 - Le découpage gravite_max est une proposition (point ouvert du schéma), à valider avec l'équipe.
 - Attention pour les KPIs par type d'usager : un piéton est rattaché au véhicule qui l'a percuté. Il faut d'abord prendre les piétons (catu = 3), puis le groupe de véhicule.
@@ -106,6 +105,10 @@ et testé dans `tests/test_transformations.py` (sans connexion à la base) :
   Tous les jours sont présents, même sans accident, pour que les courbes n'aient pas de trous.
 - `date_id` = AAAAMMJJ en entier (ex : 20240131). Le fait le calcule à partir de `date_accident`.
 - `jour_semaine` : 1 = lundi … 7 = dimanche ; `nom_jour` : lundi … dimanche (pour la heatmap du KPI 14).
+  Dans Power BI, trier `nom_jour` par `jour_semaine` et `nom_mois` par `mois`
+  (Outils de colonne → Trier par colonne), sinon l'ordre est alphabétique.
+- Libellés anglais pour le rapport et les dashboards en anglais : `nom_jour_en` (Monday…),
+  `nom_mois_en` (January…) et `saison_en` (winter, spring, summer, autumn). Mêmes règles de tri.
 - `semaine_iso` et `annee_iso` : numéro de semaine ISO et l'année à laquelle cette semaine
   appartient. Les premiers jours de janvier peuvent être dans la dernière semaine de l'année
   d'avant (le 01/01/2021 est en semaine 53 de 2020), et les derniers jours de décembre dans la
@@ -123,11 +126,17 @@ et testé dans `tests/test_transformations.py` (sans connexion à la base) :
   Les fermetures d'écoles du confinement de 2020 ne sont pas des vacances : ces jours restent à FAUX.
   Cela fait 137 à 153 jours par an selon les années (2021 est plus bas, car le printemps était
   commun aux 3 zones).
+  Limite : comme les vacances d'hiver et de printemps sont décalées entre zones, environ 4 semaines
+  sont marquées au lieu de 2 pour chaque zone. Une comparaison « pendant / hors vacances » est donc
+  diluée en février et en avril. Pour être exact, il faudrait rattacher chaque département à sa zone
+  (pas fait, faute de temps).
+  Source vérifiée dans le CSV du ministère : par exemple, au printemps 2020, la zone C (Paris, Créteil,
+  Versailles, Montpellier, Toulouse) était en vacances du 4 au 20 avril et la zone B du 11 au 27 avril.
 
 ### Heures (fait_usager)
 
 - `heure_accident` (TIME) : l'heure exacte, prise dans `datetime_accident` du WP2.
-- `heure` (0 à 23) : l'heure seule, pour la heatmap jour × heure du KPI 14.
+- `heure` (0 à 23) : l'heure seule, pour la heatmap jour × heure du KPI 14. Vide si l'heure manque.
 - `tranche_horaire` : découpage validé par l'équipe, qui fait ressortir les trajets domicile-travail :
   nuit (0h-6h), pointe matin (7h-9h), journée (10h-16h), pointe soir (17h-19h), soirée (20h-23h).
   « Unknown » si l'heure manque (n'arrive pas sur propre-v3).

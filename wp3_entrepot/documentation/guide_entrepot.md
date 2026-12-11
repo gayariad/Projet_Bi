@@ -124,12 +124,12 @@ Un jour par ligne, du 01/01/2019 au 31/12/2024, plus la ligne -1. `date_id` vaut
 | Colonne | Contenu |
 |---|---|
 | `date_accident` | La date. |
-| `annee`, `trimestre`, `mois`, `nom_mois`, `jour` | Découpage du calendrier. Dans Power BI, trier `nom_mois` par `mois`. |
+| `annee`, `trimestre`, `mois`, `nom_mois`, `nom_mois_en`, `jour` | Découpage du calendrier. Nom du mois en français (`janvier`) et en anglais (`January`). Dans Power BI, trier `nom_mois` et `nom_mois_en` par `mois`. |
 | `semaine_iso`, `annee_iso` | Numéro de semaine ISO et l'année à laquelle cette semaine appartient. Le 01/01/2021 est en semaine 53 de **2020**, le 31/12/2024 en semaine 1 de **2025**. Pour un graphique par semaine, utiliser (`annee_iso`, `semaine_iso`), jamais (`annee`, `semaine_iso`). |
-| `jour_semaine`, `nom_jour` | 1 = lundi … 7 = dimanche, et le nom du jour (`lundi` … `dimanche`). **Dans Power BI, trier `nom_jour` par `jour_semaine`** (Outils de colonne → Trier par colonne), sinon les jours s'affichent par ordre alphabétique (heatmap du KPI 14). |
+| `jour_semaine`, `nom_jour`, `nom_jour_en` | 1 = lundi … 7 = dimanche, et le nom du jour en français (`lundi` … `dimanche`) et en anglais (`Monday` … `Sunday`). **Dans Power BI, trier `nom_jour` et `nom_jour_en` par `jour_semaine`** (Outils de colonne → Trier par colonne), sinon les jours s'affichent par ordre alphabétique (heatmap du KPI 14). |
 | `est_weekend` | Samedi ou dimanche. |
 | `est_ferie` | Les 11 jours fériés nationaux. Les jours propres à l'Alsace-Moselle et aux DROM n'y sont pas. |
-| `saison` | Saison météorologique : hiver (déc.-fév.), printemps (mars-mai), été (juin-août), automne (sept.-nov.). |
+| `saison`, `saison_en` | Saison météorologique : hiver (déc.-fév.), printemps (mars-mai), été (juin-août), automne (sept.-nov.). En anglais : `winter`, `spring`, `summer`, `autumn`. |
 | `vacances_scolaires` | Vrai si **au moins une** zone (A, B ou C) est en vacances ce jour-là, d'après le calendrier officiel du ministère : Toussaint, Noël, hiver, printemps, été (sans le pont de l'Ascension). La Corse et l'outre-mer ne sont pas pris en compte. Les fermetures d'écoles du confinement 2020 ne sont pas des vacances (faux). Entre 137 et 153 jours par an. |
 
 ### dim_lieu (24 397 lignes)
@@ -408,7 +408,6 @@ ORDER BY d.jour_semaine, f.heure;
 | `lartpc` | Non chargée dans l'entrepôt (vide à 99,8 % dans la source). |
 | Populations | 2024 et Mayotte provisoires. Rien pour les collectivités d'outre-mer. Communes : un seul millésime (2023). |
 | `vacances_scolaires` | Vrai dès qu'une seule zone est en vacances (137 à 153 jours par an) : l'écart « vacances / hors vacances » est dilué. La zone de chaque département n'est pas encore rattachée. À signaler dans le rapport. |
-| `nom_jour`, `nom_mois`, `saison` | En français seulement pour l'instant (pas de version anglaise). |
 | Année 2020 | Moins d'accidents à cause des confinements (Covid-19) : année atypique pour les tendances. |
 | `groupe_vehicule` | Regroupement proposé par le WP3, susceptible d'évoluer : vérifier ce guide après chaque mise à jour. |
 
@@ -498,4 +497,5 @@ Accidents et tués par année (requête R1, France entière) :
 | 1.1 | 06/12/2026 | Relecture de Jules : tranches horaires alignées sur la PR #31 (heures de pointe) |
 | 1.2 | 06/12/2026 | Remarques d'Abderrahmane (PR #30) : sens de la table rejets, historique du journal. Tranche `Unknown` |
 | 1.3 | 07/12/2026 | Colonnes du WP3-08 (PR #33) : `heure`, `nom_jour`, `annee_iso`, `vacances_scolaires`. Tri de `nom_jour` dans Power BI, requête R10 (heatmap) |
-| 1.4 | 09/12/2026 | Après la PR #38 (WP3-11) : les 5 vues analytiques, clés déclarées dans la base, rechargement avec `CASCADE` et `opti.sql` automatique |
+| 1.4 | 10/12/2026 | Suivi du WP3-08 (Maxime) : libellés anglais `nom_jour_en`, `nom_mois_en`, `saison_en` dans `dim_date` |
+| 1.5 | 11/12/2026 | Après la PR #38 (WP3-11) : les 5 vues analytiques, clés déclarées dans la base, rechargement avec `CASCADE` et `opti.sql` automatique |
