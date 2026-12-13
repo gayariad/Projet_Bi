@@ -5,4 +5,5 @@ python-dotenv
 pyarrow
 pytest
 scikit-learn
+seaborn
 matplotlib
