@@ -54,7 +54,7 @@ On suit le schéma v05, on n'a rien ajouté ni enlevé.
 - Chaque dimension a une ligne -1 "Unknown". Aucune clé du fait n'est vide : quand la valeur manque, elle pointe sur -1. Pour l'instant ça arrive pour 22 usagers dont le véhicule n'a aucune info.
 - grav vide (419 usagers) devient -1, comme ça elle pointe toujours sur ref_gravite.
 - gravite_max dans la vue : on ne peut pas faire un MAX(grav) parce que les codes ne sont pas dans l'ordre de gravité (2 = tué, 3 = hospitalisé, 4 = léger, 1 = indemne). On passe par un classement : tué, puis hospitalisé, puis léger, puis indemne.
-- Tranche horaire : nuit (0h-5h), matin (6h-11h), après-midi (12h-17h), soirée (18h-23h).
+- Tranche horaire : nuit (00:00-06:59), pointe matin (07:00-09:59), journée (10:00-16:59), pointe soir (17:00-19:59), soirée (20:00-23:59). Si l'heure manque on met Unknown (pour l'instant ça n'arrive pas dans les données du WP2). Au début on avait juste matin / après-midi mais on perdait les heures de pointe.
 - La clé fait_usager_id est donnée après un tri sur toutes les colonnes, comme dans notre réponse au contrat WP2. Elle ne bouge pas tant que la livraison du WP2 est la même.
 - On ne supprime aucune ligne. Les doublons sont juste signalés (doublon_suspect du WP2, copie_doublon de notre côté). Pour dédoublonner, il faut filtrer sur copie_doublon = FALSE.
 
@@ -86,8 +86,82 @@ Ensuite, avant d'écrire dans la vraie base, j'ai testé le script sur une base 
 
 ## A checker
 
-- vacances_scolaires est vide pour l'instant, il faut trouver un calendrier par zone.
 - dim_route fait environ 61 000 lignes, surtout à cause de la vitesse max. On pourra faire des tranches si c'est trop lourd.
-- Les découpages tranche_horaire et gravite_max sont des propositions (points ouverts du schéma), à valider avec l'équipe.
+- Le découpage gravite_max est une proposition (point ouvert du schéma), à valider avec l'équipe.
 - Attention pour les KPIs par type d'usager : un piéton est rattaché au véhicule qui l'a percuté. Il faut d'abord prendre les piétons (catu = 3), puis le groupe de véhicule.
 - Le script a besoin du fichier ref_modalites.csv, qui arrive avec la PR WP3-04.
+
+## Transformations propres à l'entrepôt (WP3-08)
+
+Le nettoyage (formats, valeurs manquantes) reste au WP2. Le WP3 calcule seulement les colonnes
+dont le modèle en étoile a besoin. Tout est dans `construire.py` et `calendrier_scolaire.py`,
+et testé dans `tests/test_transformations.py` (sans connexion à la base) :
+
+    python -m pytest wp3_entrepot/tests/test_transformations.py -v
+
+### Dates (dim_date)
+
+- Une ligne par jour du 01/01/2019 au 31/12/2024 (2 192 jours), plus la ligne -1 « Unknown ».
+  Tous les jours sont présents, même sans accident, pour que les courbes n'aient pas de trous.
+- `date_id` = AAAAMMJJ en entier (ex : 20240131). Le fait le calcule à partir de `date_accident`.
+- `jour_semaine` : 1 = lundi … 7 = dimanche ; `nom_jour` : lundi … dimanche (pour la heatmap du KPI 14).
+  Dans Power BI, trier `nom_jour` par `jour_semaine` et `nom_mois` par `mois`
+  (Outils de colonne → Trier par colonne), sinon l'ordre est alphabétique.
+- Libellés anglais pour le rapport et les dashboards en anglais : `nom_jour_en` (Monday…),
+  `nom_mois_en` (January…) et `saison_en` (winter, spring, summer, autumn). Mêmes règles de tri.
+- `semaine_iso` et `annee_iso` : numéro de semaine ISO et l'année à laquelle cette semaine
+  appartient. Les premiers jours de janvier peuvent être dans la dernière semaine de l'année
+  d'avant (le 01/01/2021 est en semaine 53 de 2020), et les derniers jours de décembre dans la
+  semaine 1 de l'année suivante (le 31/12/2024 est en semaine 1 de 2025). Pour un graphique
+  par semaine, utiliser le couple (`annee_iso`, `semaine_iso`), jamais (`annee`, `semaine_iso`).
+- `saison` : saisons météorologiques (hiver = décembre à février, etc.).
+- `est_ferie` : les 11 jours fériés nationaux. Pâques est calculé (algorithme de Meeus), d'où
+  le lundi de Pâques, l'Ascension et le lundi de Pentecôte. Les 2 jours fériés propres à
+  l'Alsace-Moselle (Vendredi saint, 26 décembre) ne sont pas comptés.
+- `vacances_scolaires` : VRAI si au moins une zone (A, B ou C) est en vacances ce jour-là.
+  Source : calendrier scolaire officiel du ministère (data.education.gouv.fr). Les dates sont
+  écrites dans `calendrier_scolaire.py`, car le dépôt n'accepte aucun fichier de données.
+  On compte les 5 périodes de vacances (Toussaint, Noël, hiver, printemps, été) ;
+  le pont de l'Ascension, la Corse et l'outre-mer ne sont pas pris en compte.
+  Les fermetures d'écoles du confinement de 2020 ne sont pas des vacances : ces jours restent à FAUX.
+  Cela fait 137 à 153 jours par an selon les années (2021 est plus bas, car le printemps était
+  commun aux 3 zones).
+  Limite : comme les vacances d'hiver et de printemps sont décalées entre zones, environ 4 semaines
+  sont marquées au lieu de 2 pour chaque zone. Une comparaison « pendant / hors vacances » est donc
+  diluée en février et en avril. Pour être exact, il faudrait rattacher chaque département à sa zone
+  (pas fait, faute de temps).
+  Source vérifiée dans le CSV du ministère : par exemple, au printemps 2020, la zone C (Paris, Créteil,
+  Versailles, Montpellier, Toulouse) était en vacances du 4 au 20 avril et la zone B du 11 au 27 avril.
+
+### Heures (fait_usager)
+
+- `heure_accident` (TIME) : l'heure exacte, prise dans `datetime_accident` du WP2.
+- `heure` (0 à 23) : l'heure seule, pour la heatmap jour × heure du KPI 14. Vide si l'heure manque.
+- `tranche_horaire` : découpage validé par l'équipe, qui fait ressortir les trajets domicile-travail :
+  nuit (0h-6h), pointe matin (7h-9h), journée (10h-16h), pointe soir (17h-19h), soirée (20h-23h).
+  « Unknown » si l'heure manque (n'arrive pas sur propre-v3).
+
+### Âge et tranche d'âge
+
+- `age_accident` (fait_usager) = année de l'accident − `an_nais`.
+  Si `an_nais` est vide, ou si l'âge n'est pas entre 0 et 120 ans, l'âge reste NULL.
+  Depuis 2021, les usagers en fuite n'ont pas d'année de naissance : ils sont donc sans âge.
+- `tranche_age` (dim_usager) : les tranches de l'ONISR, pour comparer nos chiffres aux bilans
+  officiels : 0-14, 15-17, 18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75+.
+  Pas de tranche « Non renseigné » dans la base (NULL conservé, voir CONVENTIONS_SQL.md) :
+  Power BI l'affiche « Non renseigné », à montrer à part sur la pyramide des âges (KPI 12).
+
+### Clés
+
+- Clés de substitution : chaque dimension numérote ses combinaisons distinctes de 1 à n
+  (`lieu_id`, `route_id`, `conditions_id`, `usager_id`, `vehicule_id`).
+  Elles sont stables tant que la livraison du WP2 ne change pas, mais pas d'une version
+  à l'autre : on ne les stocke pas en dehors de l'entrepôt.
+- Membre -1 « Unknown » dans chaque dimension : les clés du fait ne sont jamais NULL, ce qui
+  évite de perdre des lignes dans les jointures. Une ligne du fait pointe sur -1 quand toutes
+  les colonnes de sa dimension sont vides (ex : 22 usagers dont le véhicule n'a aucune
+  information sur propre-v3).
+- Les piétons ne sont pas sur -1 : la BAAC les rattache au véhicule qui les a heurtés.
+  Pour les KPI par type d'usager, filtrer d'abord les piétons (`catu = 3`).
+- Dimensions dégénérées gardées dans le fait : `num_acc`, `id_vehicule`, `id_usager`
+  (`id_usager` est vide en 2019-2020).

@@ -16,6 +16,8 @@ from pathlib import Path
 import pandas as pd
 
 from commun.recuperer_donnees import RACINE, creer_engine
+from wp3_entrepot.calendrier_scolaire import vacances_scolaires
+from wp3_entrepot.journal import controler_livraison, lister_rejets, suivi_chargement
 from wp3_entrepot.population import completer_lieu, ref_population_dep
 from wp2_nettoyage.pipeline import donnees_propres
 
@@ -106,6 +108,26 @@ MOIS = [
     "décembre",
 ]
 
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
+# libellés anglais (le rapport et les livrables sont en anglais)
+MOIS_EN = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+JOURS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+SAISONS_EN = {"hiver": "winter", "printemps": "spring", "été": "summer", "automne": "autumn"}
+
 TRANCHES_AGE = ["0-14", "15-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"]
 BORNES_AGE = [-1, 14, 17, 24, 34, 44, 54, 64, 74, 120]  # -1 pour que les bébés (0 an) passent
 
@@ -169,23 +191,39 @@ def dim_date(annees):
     d["trimestre"] = jours.quarter
     d["mois"] = jours.month
     d["nom_mois"] = [MOIS[m - 1] for m in jours.month]
+    d["nom_mois_en"] = [MOIS_EN[m - 1] for m in jours.month]
     d["semaine_iso"] = jours.isocalendar().week.to_numpy()
+    # année de la semaine ISO : le 01/01/2021 est en semaine 53 de 2020, pas de 2021
+    d["annee_iso"] = jours.isocalendar().year.to_numpy()
     d["jour"] = jours.day
     d["jour_semaine"] = jours.day_of_week + 1  # 1 = lundi
+    d["nom_jour"] = [JOURS[j] for j in jours.day_of_week]
+    d["nom_jour_en"] = [JOURS_EN[j] for j in jours.day_of_week]
     d["est_weekend"] = jours.day_of_week >= 5
     d["est_ferie"] = [j in feries for j in jours.date]
     d["saison"] = [saison(m) for m in jours.month]
-    d["vacances_scolaires"] = pd.NA  # TODO : trouver le calendrier par zone (A/B/C)
+    d["saison_en"] = d["saison"].map(SAISONS_EN)
+    # au moins une zone (A, B ou C) en vacances, voir calendrier_scolaire.py
+    d["vacances_scolaires"] = vacances_scolaires(jours)
     return d
 
 
+TRANCHES_HORAIRES = ["nuit", "pointe matin", "journée", "pointe soir", "soirée", "Unknown"]
+
+
 def tranche_horaire(h):
-    if h <= 5:
+    # attention si l'heure manque, h vaut NaN et toutes les comparaisons sont fausses
+    # -> sans ce test on tomberait dans "soirée"
+    if pd.isna(h):
+        return "Unknown"
+    if h <= 6:
         return "nuit"
-    elif h <= 11:
-        return "matin"
-    elif h <= 17:
-        return "après-midi"
+    elif h <= 9:
+        return "pointe matin"
+    elif h <= 16:
+        return "journée"
+    elif h <= 19:
+        return "pointe soir"
     else:
         return "soirée"
 
@@ -267,6 +305,8 @@ def preparer_accidents(t):
 
     acc["date_id"] = acc["date_accident"].dt.strftime("%Y%m%d").astype(int)
     acc["heure_accident"] = acc["datetime_accident"].dt.time
+    # 0 à 23, pour la heatmap jour x heure (KPI 14) ; Int64 = reste un entier même si vide
+    acc["heure"] = acc["datetime_accident"].dt.hour.astype("Int64")
     acc["tranche_horaire"] = [tranche_horaire(h) for h in acc["datetime_accident"].dt.hour]
 
     acc = acc.sort_values("num_acc").reset_index(drop=True)
@@ -315,7 +355,7 @@ def preparer_usagers(t):
 def fait_usager(usagers, accidents, vehicules):
     # on récupère ce qui vient de l'accident, puis la clé du véhicule
     cols_acc = ["num_acc", "date_id", "lieu_id", "conditions_id", "route_id"]
-    cols_acc += ["heure_accident", "tranche_horaire", "latitude", "longitude"]
+    cols_acc += ["heure_accident", "heure", "tranche_horaire", "latitude", "longitude"]
     cols_acc += ["coordonnees_suspectes", "vma_suspecte"]
     df = usagers.merge(accidents[cols_acc], on="num_acc", how="left", validate="many_to_one")
 
@@ -352,6 +392,7 @@ def fait_usager(usagers, accidents, vehicules):
         "id_usager",
         "annee",
         "heure_accident",
+        "heure",
         "tranche_horaire",
         "grav",
         "nb_indemnes",
@@ -482,6 +523,8 @@ def verifier(t, tables):
             erreurs.append(f"fait_usager.{cle} pointe vers des lignes absentes de {nom_dim}")
     if not fu["grav"].isin(REF_GRAVITE["code"]).all():
         erreurs.append("fait_usager.grav a des codes absents de ref_gravite")
+    if not fu["tranche_horaire"].isin(TRANCHES_HORAIRES).all():
+        erreurs.append("fait_usager.tranche_horaire a des valeurs inattendues")
 
     # la 1re colonne de chaque dim / fait = sa clé, elle doit être unique
     for nom, table in tables.items():
@@ -512,8 +555,10 @@ def main():
     args = parser.parse_args()
 
     t = donnees_propres(rafraichir=args.rafraichir)
+    version_wp2 = controler_livraison(t)  # WP3-09 : contrôle de livraison WP3-06
     tables = construire(t)
     verifier(t, tables)
+    rejets = lister_rejets(tables)  # WP3-09
 
     for nom, df in tables.items():
         print(f"{SCHEMA}.{nom:<16}{len(df):>9} lignes  {df.shape[1]:>3} colonnes")
@@ -522,16 +567,22 @@ def main():
         print("Mode test, rien n'est écrit")
         return
 
-    # engine.begin() = une seule transaction, si ça plante en route rien n'est modifié
+    # une seule transaction, si ça plante en route rien n'est modifié
+    # suivi_chargement (WP3-09) = engine.begin() + journal_chargement et rejets
     engine = creer_engine("URL_ETL_WP3")
-    with engine.begin() as conn:
+    with suivi_chargement(engine, tables, rejets, version_wp2, hash_commit()) as conn:
         # la vue dépend de fait_usager, Postgres refuse de remplacer la table si la vue existe
-        conn.exec_driver_sql("DROP VIEW IF EXISTS entrepot.v_accidents")
+        noms_tables = ", ".join(f"{SCHEMA}.{nom}" for nom in tables)
+        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {noms_tables} CASCADE;")
 
         for nom, df in tables.items():
             df.to_sql(nom, conn, schema=SCHEMA, if_exists="replace", index=False, chunksize=50000)
 
         conn.exec_driver_sql(VUE_ACCIDENTS)
+
+        # Contraintes, index et vues analytiques
+        chemin_opti = Path(__file__).parent / "opti.sql"
+        conn.exec_driver_sql(chemin_opti.read_text(encoding="utf-8"))
 
         version = pd.DataFrame([{"date": datetime.now(), "commit": hash_commit()}])
         version.to_sql("version", conn, schema=SCHEMA, if_exists="replace", index=False)
