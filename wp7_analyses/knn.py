@@ -12,6 +12,27 @@ Pour verifier que le resultat ne depend pas du tirage, repeter sur plusieurs gra
 Un second CSV, recherche_parametres_knn_multigraines.csv, resume alors les graines.
 """
 
+# ---------------------------------------------------------------------------
+# Résultats de la recherche de paramètres (validation croisée, apprentissage seul)
+#
+# Protocole : 5 folds stratifiés x 5 graines (42, 7, 123, 2024, 31415).
+# La graine pilote l'échantillon et les folds ; le jeu de test n'a pas servi.
+#
+# Réglage retenu : tout l'apprentissage (247 804 accidents), toutes les
+# variables, K = 201, distance euclidienne, poids uniformes, seuil 0,30.
+# F1 moyen (classe grave) : 0,6338 (graine 42 seule, 20 000 accidents,
+# K = 15 : 0,6058).
+#
+# - Le F1 plafonne entre K = 75 et K = 301 ; plus d'accidents aide un peu.
+# - Euclidienne et Manhattan sont à égalité ; euclidienne est plus rapide.
+# - Sans gain : poids selon la distance, pondération des variables,
+#   listes réduites (top_catr, top_vma, top_agg).
+# - Seuil 0,30 contre 0,449 pour l'arbre de WP6 (rééquilibré par poids de
+#   classe) : à comparer avec prudence, les modèles diffèrent.
+# - Le seuil est choisi et évalué sur les mêmes prédictions hors-fold,
+#   donc le F1 est légèrement optimiste.
+# ---------------------------------------------------------------------------
+
 import argparse
 import time
 from pathlib import Path
