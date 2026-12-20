@@ -6,9 +6,14 @@ Depuis la racine du depot :
 La recherche compare K, la distance, le seuil de vote, plusieurs tailles
 d'echantillon et des listes reduites issues de l'analyse des liens. Les scores
 complets sont ecrits dans wp7_analyses/sorties/recherche_parametres_knn.csv.
+
+Pour verifier que le resultat ne depend pas du tirage, repeter sur plusieurs graines :
+    python -m wp7_analyses.knn --graines 42 7 123 2024 31415
+Un second CSV, recherche_parametres_knn_multigraines.csv, resume alors les graines.
 """
 
 import argparse
+import time
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +31,17 @@ from wp5_analyses.preparation import (
 )
 
 SORTIE_DEFAUT = Path(__file__).resolve().parent / "sorties" / "recherche_parametres_knn.csv"
+# Le CSV agrege est ecrit dans le meme dossier que le CSV detaille.
+NOM_SORTIE_AGREGEE = "recherche_parametres_knn_multigraines.csv"
+# Une configuration = une combinaison testee, independamment de la graine.
+COLONNES_CONFIGURATION = [
+    "echantillon",
+    "variables",
+    "nb_colonnes_encodees",
+    "k",
+    "distance",
+    "seuil",
+]
 # Seuils exprimes comme proportion de voisins graves, de 5 % a 80 %.
 SEUILS_DEFAUT = [round(i / 100, 2) for i in range(5, 81, 5)]
 
@@ -39,7 +55,7 @@ LISTES_VARIABLES = {
 }
 
 
-def echantillon_stratifie(X, y, taille=20_000):
+def echantillon_stratifie(X, y, taille=20_000, graine=GRAINE):
     """Tire un sous-echantillon stratifie depuis la partie apprentissage.
 
     La stratification conserve la proportion de la classe grave. Cette fonction
@@ -54,7 +70,7 @@ def echantillon_stratifie(X, y, taille=20_000):
 
     # La meme graine rend les sous-echantillons reproductibles.
     X_ech, _, y_ech, _ = train_test_split(
-        X, y, train_size=taille, stratify=y, random_state=GRAINE
+        X, y, train_size=taille, stratify=y, random_state=graine
     )
     return X_ech.astype(np.float32), y_ech.astype(int)
 
@@ -109,7 +125,9 @@ def scores_par_seuils(y, probabilites, folds, seuils):
     return resultats
 
 
-def validation_croisee(X, y, ks, distance="euclidean", seuils=None, folds=5):
+def validation_croisee(
+    X, y, ks, distance="euclidean", seuils=None, folds=5, graine=GRAINE
+):
     """Evalue les K et seuils a partir des probabilites hors-fold.
 
     Les voisins du plus grand K sont cherches une seule fois par pli. Les votes
@@ -122,7 +140,7 @@ def validation_croisee(X, y, ks, distance="euclidean", seuils=None, folds=5):
     if not seuils or any(seuil < 0 or seuil > 1 for seuil in seuils):
         raise ValueError("Les seuils doivent etre compris entre 0 et 1.")
 
-    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=GRAINE)
+    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=graine)
     decoupages = list(cv.split(X, y))
     k_max = max(ks)
     if k_max > min(len(indices_train) for indices_train, _ in decoupages):
@@ -176,16 +194,22 @@ def rechercher_parametres(
     listes_variables,
     seuils,
     folds=5,
+    graine=GRAINE,
 ):
-    """Compare les tailles, variables, distances, K et seuils par validation croisee."""
+    """Compare les tailles, variables, distances, K et seuils par validation croisee.
+
+    La graine pilote le tirage de l'echantillon et la creation des plis. Elle ne
+    touche pas au decoupage apprentissage/test, fixe dans wp5_analyses.preparation.
+    """
     resultats = []
     for taille in tailles:
-        X_ech, y_ech = echantillon_stratifie(X, y, taille)
+        X_ech, y_ech = echantillon_stratifie(X, y, taille, graine=graine)
         for nom_liste, variables in listes_variables.items():
             # Selectionner toutes les colonnes one-hot correspondant aux variables.
             colonnes = colonnes_pour_variables(X_ech, variables)
             X_sel = X_ech.loc[:, colonnes]
             for distance in distances:
+                debut = time.perf_counter()
                 scores = validation_croisee(
                     X_sel,
                     y_ech,
@@ -193,20 +217,44 @@ def rechercher_parametres(
                     distance=distance,
                     seuils=seuils,
                     folds=folds,
+                    graine=graine,
                 )
+                # Duree commune a tous les K et seuils, evalues en une seule passe.
+                duree = time.perf_counter() - debut
                 for score in scores:
                     resultats.append(
                         {
+                            "graine": graine,
                             "echantillon": len(X_ech),
                             "variables": nom_liste,
                             "nb_colonnes_encodees": len(colonnes),
                             **score,
+                            "duree_cv_s": round(duree, 3),
                         }
                     )
 
     # Le meilleur F1 est prioritaire ; en cas d'egalite, favoriser la stabilite.
     return pd.DataFrame(resultats).sort_values(
         ["f1_moyen", "f1_ecart_type"], ascending=[False, True]
+    ).reset_index(drop=True)
+
+
+def agreger_graines(resultats):
+    """Resume les scores de plusieurs graines, une ligne par configuration.
+
+    f1_ecart_type_graines mesure la variation du F1 moyen d'une graine a l'autre,
+    a ne pas confondre avec f1_ecart_type, calcule entre les plis d'une graine.
+    Il est vide (NaN) s'il n'y a qu'une seule graine.
+    """
+    agrege = resultats.groupby(COLONNES_CONFIGURATION, as_index=False).agg(
+        f1_moyen=("f1_moyen", "mean"),
+        f1_ecart_type_graines=("f1_moyen", "std"),
+        f1_min_graine=("f1_moyen", "min"),
+        f1_max_graine=("f1_moyen", "max"),
+        nb_graines=("graine", "nunique"),
+    )
+    return agrege.sort_values(
+        ["f1_moyen", "f1_ecart_type_graines"], ascending=[False, True]
     ).reset_index(drop=True)
 
 
@@ -246,6 +294,13 @@ def main():
     )
     parser.add_argument("--seuils", nargs="+", type=float)
     parser.add_argument("--folds", type=int, default=5)
+    parser.add_argument(
+        "--graines",
+        nargs="+",
+        type=int,
+        default=[GRAINE],
+        help="graines de l'echantillon et des plis (le jeu de test reste inchange)",
+    )
     parser.add_argument("--sortie", type=Path, default=SORTIE_DEFAUT)
     args = parser.parse_args()
 
@@ -255,6 +310,11 @@ def main():
     seuils = args.seuils or SEUILS_DEFAUT
     if any(seuil < 0 or seuil > 1 for seuil in seuils):
         parser.error("Tous les seuils doivent etre compris entre 0 et 1.")
+    # Retirer les doublons en gardant l'ordre donne.
+    graines = list(dict.fromkeys(args.graines))
+    sortie_agregee = args.sortie.with_name(NOM_SORTIE_AGREGEE)
+    if len(graines) > 1 and args.sortie.name == NOM_SORTIE_AGREGEE:
+        parser.error(f"--sortie ne peut pas etre {NOM_SORTIE_AGREGEE}, reserve a l'agregat.")
 
     print("Chargement de la table d'analyse commune...")
     ta = table_analyse()
@@ -264,23 +324,45 @@ def main():
         f"({ta.y_app.mean():.2%} graves). Le jeu de test n'est pas utilise."
     )
 
-    resultats = rechercher_parametres(
-        ta.X_app,
-        ta.y_app,
-        tailles=args.echantillons,
-        ks=sorted(set(args.k)),
-        distances=args.distances,
-        listes_variables=listes,
-        seuils=seuils,
-        folds=args.folds,
+    # Les donnees sont chargees une seule fois ; seuls l'echantillon et les plis changent.
+    debut = time.perf_counter()
+    par_graine = []
+    for graine in graines:
+        debut_graine = time.perf_counter()
+        par_graine.append(
+            rechercher_parametres(
+                ta.X_app,
+                ta.y_app,
+                tailles=args.echantillons,
+                ks=sorted(set(args.k)),
+                distances=args.distances,
+                listes_variables=listes,
+                seuils=seuils,
+                folds=args.folds,
+                graine=graine,
+            )
+        )
+        print(f"Graine {graine} terminee en {time.perf_counter() - debut_graine:.1f} s", flush=True)
+    resultats = (
+        pd.concat(par_graine, ignore_index=True)
+        .sort_values(["f1_moyen", "f1_ecart_type"], ascending=[False, True])
+        .reset_index(drop=True)
     )
+    print(f"Duree totale de la recherche : {time.perf_counter() - debut:.1f} s")
 
-    # Le CSV contient une ligne par combinaison testee, triee du meilleur F1 au moins bon.
+    # Le CSV contient une ligne par combinaison et par graine, triee du meilleur F1 au moins bon.
     args.sortie.parent.mkdir(parents=True, exist_ok=True)
     resultats.to_csv(args.sortie, index=False)
     print(f"\nMeilleures configurations ({args.folds} folds) :")
     print(resultats.head(10).to_string(index=False, float_format=lambda x: f"{x:.4f}"))
     print(f"\nResultats complets : {args.sortie}")
+
+    if len(graines) > 1:
+        agrege = agreger_graines(resultats)
+        agrege.to_csv(sortie_agregee, index=False)
+        print(f"\nMeilleures configurations en moyenne sur {len(graines)} graines :")
+        print(agrege.head(10).to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+        print(f"\nResultats agreges : {sortie_agregee}")
 
 
 if __name__ == "__main__":
