@@ -73,6 +73,11 @@ LISTES_VARIABLES = {
     "top_vma": ["vma", "situ", "col", "circ", "plan", "lum", "nbv"],
     "top_agg": ["agg", "situ", "col", "circ", "plan", "lum", "nbv"],
     "toutes": CATEGORIELLES + NUMERIQUES + INDICATEURS,
+    "sans_faibles": [
+        v
+        for v in (CATEGORIELLES + NUMERIQUES + INDICATEURS)
+        if v not in {"an", "pieton", "deux_roues", "poids_lourd", "surf", "mois"}
+    ],
 }
 
 
@@ -90,9 +95,7 @@ def echantillon_stratifie(X, y, taille=20_000, graine=GRAINE):
         return X.astype(np.float32), y.astype(int)
 
     # La meme graine rend les sous-echantillons reproductibles.
-    X_ech, _, y_ech, _ = train_test_split(
-        X, y, train_size=taille, stratify=y, random_state=graine
-    )
+    X_ech, _, y_ech, _ = train_test_split(X, y, train_size=taille, stratify=y, random_state=graine)
     return X_ech.astype(np.float32), y_ech.astype(int)
 
 
@@ -146,9 +149,7 @@ def scores_par_seuils(y, probabilites, folds, seuils):
     return resultats
 
 
-def validation_croisee(
-    X, y, ks, distance="euclidean", seuils=None, folds=5, graine=GRAINE
-):
+def validation_croisee(X, y, ks, distance="euclidean", seuils=None, folds=5, graine=GRAINE):
     """Evalue les K et seuils a partir des probabilites hors-fold.
 
     Les voisins du plus grand K sont cherches une seule fois par pli. Les votes
@@ -165,9 +166,7 @@ def validation_croisee(
     decoupages = list(cv.split(X, y))
     k_max = max(ks)
     if k_max > min(len(indices_train) for indices_train, _ in decoupages):
-        raise ValueError(
-            f"K maximal ({k_max}) depasse la taille d'un pli d'apprentissage."
-        )
+        raise ValueError(f"K maximal ({k_max}) depasse la taille d'un pli d'apprentissage.")
 
     # Chaque tableau sera rempli aux positions du pli de validation correspondant.
     probabilites = {k: np.empty(len(y), dtype=float) for k in ks}
@@ -182,9 +181,7 @@ def validation_croisee(
             n_jobs=-1,
         )
         voisins.fit(X.iloc[indices_train])
-        indices_voisins = voisins.kneighbors(
-            X.iloc[indices_val], return_distance=False
-        )
+        indices_voisins = voisins.kneighbors(X.iloc[indices_val], return_distance=False)
         # Cumul des votes graves : pour K voisins, ceci donne la proportion grave.
         etiquettes_voisins = y_array[indices_train][indices_voisins]
         cumul_graves = np.cumsum(etiquettes_voisins, axis=1)
@@ -255,9 +252,11 @@ def rechercher_parametres(
                     )
 
     # Le meilleur F1 est prioritaire ; en cas d'egalite, favoriser la stabilite.
-    return pd.DataFrame(resultats).sort_values(
-        ["f1_moyen", "f1_ecart_type"], ascending=[False, True]
-    ).reset_index(drop=True)
+    return (
+        pd.DataFrame(resultats)
+        .sort_values(["f1_moyen", "f1_ecart_type"], ascending=[False, True])
+        .reset_index(drop=True)
+    )
 
 
 def agreger_graines(resultats):

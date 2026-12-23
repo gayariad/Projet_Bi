@@ -2,6 +2,7 @@
 
 Lancement depuis la racine du repo : python -m wp7_analyses.exemple
 """
+
 import pandas as pd
 
 from wp2_nettoyage.pipeline import donnees_propres
