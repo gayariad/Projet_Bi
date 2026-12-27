@@ -4,7 +4,7 @@ On compare l'arbre de la tâche 2 à un arbre complet qu'on élague avec ccp_alp
 Seules les données d'apprentissage sont utilisées, pas le jeu de test.
 
 Essai rapide :
-    python -m wp6_analyses.elagage --echantillon 3000
+    python -m wp6_analyses.elagage --echantillon 3000 --graines 2
 Lancement complet :
     python -m wp6_analyses.elagage
 """
@@ -12,13 +12,22 @@ Lancement complet :
 import argparse
 
 import numpy as np
+import pandas as pd
 from joblib import Parallel, delayed
-from sklearn.metrics import f1_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score
+from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
-from wp6_analyses.reequilibrage import N_FOLDS, arbre, charger_apprentissage, encodeur
+from wp6_analyses.reequilibrage import (
+    GRAINES,
+    N_FOLDS,
+    SORTIES,
+    arbre,
+    charger_apprentissage,
+    encodeur,
+    meilleur_seuil,
+)
 
 N_ALPHAS = 15
 
@@ -70,17 +79,64 @@ def alphas_a_tester(X, y):
     return np.geomspace(mini, maxi, N_ALPHAS)
 
 
+# Calcule les métriques de chaque fold avec le seuil qui donne le meilleur F1
+def evaluer(modele, X, y, graine):
+    cv = plis(graine)
+    ajustes = cross_validate(modele, X, y, cv=cv, return_estimator=True, n_jobs=4)["estimator"]
+    folds = [valid for _, valid in cv.split(X, y)]
+
+    proba = np.empty(len(y))
+    for ajuste, valid in zip(ajustes, folds):
+        proba[valid] = ajuste.predict_proba(X.iloc[valid])[:, 1]
+    seuil = meilleur_seuil(y, proba)
+    pred = (proba >= seuil).astype(int)
+
+    return [
+        {
+            "graine": graine,
+            "fold": fold,
+            "seuil": seuil,
+            "f1": f1_score(y[valid], pred[valid]),
+            "rappel": recall_score(y[valid], pred[valid]),
+            "precision": precision_score(y[valid], pred[valid]),
+            "pr_auc": average_precision_score(y[valid], proba[valid]),
+            "feuilles": ajuste.named_steps["arbre"].get_n_leaves(),
+        }
+        for fold, (ajuste, valid) in enumerate(zip(ajustes, folds))
+    ]
+
+
+# Évalue tous les arbres sur toutes les graines
+def valider(modeles, X, y, graines):
+    lignes = []
+    for graine in graines:
+        for nom, modele in modeles.items():
+            resultats = pd.DataFrame(evaluer(modele, X, y, graine)).assign(modele=nom)
+            lignes.append(resultats)
+            print(f"graine {graine}, {nom} : F1 {resultats['f1'].mean():.3f}", flush=True)
+    return pd.concat(lignes, ignore_index=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--echantillon", type=int, help="nombre d'accidents (essai rapide)")
+    parser.add_argument("--graines", type=int, default=len(GRAINES), help="nombre de graines")
     args = parser.parse_args()
 
+    SORTIES.mkdir(exist_ok=True)
     X, y = charger_apprentissage(args.echantillon)
     print(f"{len(X)} accidents, taux Grave = {y.mean():.3f}")
     comparer_surapprentissage(X, y)
 
     alphas = alphas_a_tester(X, y)
     print(f"{len(alphas)} valeurs de ccp_alpha, de {alphas[0]:.1e} à {alphas[-1]:.1e}")
+
+    modeles = {"tâche 2": arbre_tache_2()} | {f"{a:.2e}": arbre_elague(a) for a in alphas}
+    detail = valider(modeles, X, y, GRAINES[: args.graines])
+    detail.to_csv(SORTIES / "elagage_detail.csv", index=False)
+
+    colonnes = ["f1", "rappel", "precision", "pr_auc", "seuil", "feuilles"]
+    print(detail.groupby("modele", sort=False)[colonnes].mean().round(3).to_string())
 
 
 if __name__ == "__main__":
