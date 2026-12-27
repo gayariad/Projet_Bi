@@ -418,26 +418,53 @@ def fait_usager(usagers, accidents, vehicules):
 # gravite_max = la pire gravité de l'accident. On ne peut pas faire MAX(grav) parce que
 # les codes ne sont pas dans l'ordre (2 = tué, 3 = hospitalisé, 4 = léger, 1 = indemne),
 # donc on passe par un rang : 1 tué, 2 hospitalisé, 3 léger, 4 indemne, 5 pas renseigné.
+# Les indicateurs has_pedestrian, has_2rm, has_edpm (du KPI 21 à 23), calculés hors les 
+# doublons (copie_doublon) ainsi : 1 = présence, 0 = absence confirmée, NULL = indéterminé
+# (au moins un -1 ou NULL sans aucun cas positif).
+# Les 4009 véhicules sans usager ne sont pas dans fait_usager donc ils ne sont pas 
+# pris en compte dans has_2rm et has_edpm.
 VUE_ACCIDENTS = """
 CREATE VIEW entrepot.v_accidents AS
 SELECT
-    num_acc,
-    COUNT(DISTINCT num_acc) AS nb_accidents,
-    COUNT(DISTINCT id_vehicule) AS nb_vehicules,
+    f.num_acc,
+    MIN(f.date_id) AS date_id,
+    MIN(d.jour) AS jour,
+    MIN(d.mois) AS mois,
+    MIN(d.annee) AS annee,
+    COUNT(DISTINCT f.num_acc) AS nb_accidents,
+    COUNT(DISTINCT f.id_vehicule) AS nb_vehicules,
     COUNT(*) AS nb_usagers,
-    SUM(nb_tues) AS nb_tues,
-    SUM(nb_blesses_hospitalises) AS nb_blesses_hospitalises,
-    SUM(nb_blesses_legers) AS nb_blesses_legers,
-    SUM(nb_indemnes) AS nb_indemnes,
-    CASE MIN(CASE grav WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 WHEN 1 THEN 4 ELSE 5 END)
+    SUM(f.nb_tues) AS nb_tues,
+    SUM(f.nb_blesses_hospitalises) AS nb_blesses_hospitalises,
+    SUM(f.nb_blesses_legers) AS nb_blesses_legers,
+    SUM(f.nb_indemnes) AS nb_indemnes,
+    CASE MIN(CASE f.grav WHEN 2 THEN 1 WHEN 3 THEN 2 WHEN 4 THEN 3 WHEN 1 THEN 4 ELSE 5 END)
         WHEN 1 THEN 2
         WHEN 2 THEN 3
         WHEN 3 THEN 4
         WHEN 4 THEN 1
         ELSE -1
-    END AS gravite_max
-FROM entrepot.fait_usager
-GROUP BY num_acc
+    END AS gravite_max,
+    CASE
+        WHEN BOOL_OR(NOT f.copie_doublon AND u.catu = 3) THEN 1
+        WHEN BOOL_OR(NOT f.copie_doublon AND (f.usager_id = -1 OR u.catu = -1 OR u.catu IS NULL)) THEN NULL
+        ELSE 0
+    END AS has_pedestrian,
+    CASE
+        WHEN BOOL_OR(NOT f.copie_doublon AND v.groupe_vehicule = '2RM') THEN 1
+        WHEN BOOL_OR(NOT f.copie_doublon AND (f.vehicule_id = -1 OR v.groupe_vehicule IS NULL)) THEN NULL
+        ELSE 0
+    END AS has_2rm,
+    CASE 
+        WHEN BOOL_OR(NOT f.copie_doublon AND v.groupe_vehicule = 'EDPM') THEN 1
+        WHEN BOOL_OR(NOT f.copie_doublon AND (f.vehicule_id = -1 OR v.groupe_vehicule IS NULL)) THEN NULL
+        ELSE 0
+    END AS has_edpm
+FROM entrepot.fait_usager f
+LEFT JOIN entrepot.dim_usager u ON f.usager_id = u.usager_id
+LEFT JOIN entrepot.dim_vehicule v ON f.vehicule_id = v.vehicule_id
+LEFT JOIN entrepot.dim_date d ON f.date_id = d.date_id
+GROUP BY f.num_acc
 """
 
 
