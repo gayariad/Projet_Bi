@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,10 +7,13 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 
+from wp7_analyses import knn
 from wp7_analyses.knn import (
     agreger_graines,
     colonnes_pour_variables,
     echantillon_stratifie,
+    generer_predictions,
+    predire,
     rechercher_parametres,
     scores_par_seuils,
     validation_croisee,
@@ -129,3 +134,33 @@ def test_agregation_donne_une_ligne_par_configuration_et_seuil():
     assert ligne["f1_ecart_type_graines"] == pytest.approx(f1.std())
     assert ligne["f1_min_graine"] == f1.min()
     assert ligne["f1_max_graine"] == f1.max()
+
+
+def test_predire_applique_le_seuil_a_la_part_de_voisins_graves():
+    X, y = donnees_fictives()
+    X_app, y_app, X_test = X.iloc[:150], y.iloc[:150], X.iloc[150:]
+    modele = KNeighborsClassifier(n_neighbors=11).fit(X_app, y_app)
+    attendu = (modele.predict_proba(X_test)[:, 1] >= 0.3).astype(int)
+
+    predictions = predire(X_app, y_app, X_test, k=11, seuil=0.3)
+
+    assert predictions["num_acc"].tolist() == X_test.index.tolist()
+    assert predictions["prediction"].tolist() == attendu.tolist()
+    assert set(attendu) == {0, 1}
+
+
+def test_generer_predictions_ecrit_num_acc_et_prediction(tmp_path, monkeypatch):
+    X, y = donnees_fictives(400)
+    X.index = pd.Index([f"2024{i:08d}" for i in range(400)], name="num_acc")
+    y.index = X.index
+    ta = SimpleNamespace(X_app=X.iloc[:300], y_app=y.iloc[:300], X_test=X.iloc[300:])
+    monkeypatch.setattr(knn, "table_analyse", lambda: ta)
+    monkeypatch.setitem(knn.LISTES_VARIABLES, "toutes", ["a", "b"])
+
+    sortie = tmp_path / "sorties" / "predictions.csv"
+    generer_predictions(sortie)
+
+    csv = pd.read_csv(sortie, dtype={"num_acc": str})
+    assert list(csv.columns) == ["num_acc", "prediction"]
+    assert csv["num_acc"].tolist() == ta.X_test.index.tolist()
+    assert csv["prediction"].isin([0, 1]).all()
