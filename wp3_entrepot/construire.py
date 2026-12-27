@@ -418,10 +418,10 @@ def fait_usager(usagers, accidents, vehicules):
 # gravite_max = la pire gravité de l'accident. On ne peut pas faire MAX(grav) parce que
 # les codes ne sont pas dans l'ordre (2 = tué, 3 = hospitalisé, 4 = léger, 1 = indemne),
 # donc on passe par un rang : 1 tué, 2 hospitalisé, 3 léger, 4 indemne, 5 pas renseigné.
-# Les indicateurs has_pedestrian, has_2rm, has_edpm (du KPI 21 à 23), calculés hors les 
+# Les indicateurs has_pedestrian, has_2rm, has_edpm (du KPI 21 à 23), calculés hors les
 # doublons (copie_doublon) ainsi : 1 = présence, 0 = absence confirmée, NULL = indéterminé
 # (au moins un -1 ou NULL sans aucun cas positif).
-# Les 4009 véhicules sans usager ne sont pas dans fait_usager donc ils ne sont pas 
+# Les 4009 véhicules sans usager ne sont pas dans fait_usager donc ils ne sont pas
 # pris en compte dans has_2rm et has_edpm.
 VUE_ACCIDENTS = """
 CREATE VIEW entrepot.v_accidents AS

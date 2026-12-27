@@ -125,5 +125,8 @@ def test_colonnes_date(v_accidents):
 )
 def test_indicateurs(v_accidents, num_acc, attendu):
     ligne = v_accidents.loc[num_acc]
-    obtenu = tuple(None if pd.isna(ligne[c]) else int(ligne[c]) for c in ("has_pedestrian", "has_2rm", "has_edpm"))
+    obtenu = tuple(
+        None if pd.isna(ligne[c]) else int(ligne[c])
+        for c in ("has_pedestrian", "has_2rm", "has_edpm")
+    )
     assert obtenu == attendu
