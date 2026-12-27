@@ -10,6 +10,10 @@ complets sont ecrits dans wp7_analyses/sorties/recherche_parametres_knn.csv.
 Pour verifier que le resultat ne depend pas du tirage, repeter sur plusieurs graines :
     python -m wp7_analyses.knn --graines 42 7 123 2024 31415
 Un second CSV, recherche_parametres_knn_multigraines.csv, resume alors les graines.
+
+Pour predire le jeu de test avec le reglage retenu (les options de recherche sont ignorees) :
+    python -m wp7_analyses.knn --predire
+Le CSV (num_acc, prediction) est ecrit dans wp7_analyses/sorties/predictions_knn.csv.
 """
 
 # ---------------------------------------------------------------------------
@@ -52,6 +56,7 @@ from wp5_analyses.preparation import (
 )
 
 SORTIE_DEFAUT = Path(__file__).resolve().parent / "sorties" / "recherche_parametres_knn.csv"
+SORTIE_PREDICTIONS = SORTIE_DEFAUT.with_name("predictions_knn.csv")
 # Le CSV agrege est ecrit dans le meme dossier que le CSV detaille.
 NOM_SORTIE_AGREGEE = "recherche_parametres_knn_multigraines.csv"
 # Une configuration = une combinaison testee, independamment de la graine.
@@ -65,6 +70,12 @@ COLONNES_CONFIGURATION = [
 ]
 # Seuils exprimes comme proportion de voisins graves, de 5 % a 80 %.
 SEUILS_DEFAUT = [round(i / 100, 2) for i in range(5, 81, 5)]
+
+# Reglage retenu (voir les resultats en tete de fichier), utilise par --predire.
+VARIABLES_RETENUES = "toutes"
+K_RETENU = 201
+DISTANCE_RETENUE = "euclidean"
+SEUIL_RETENU = 0.30
 
 # Trois listes reduites comparent catr, vma et agg, variables assez liees a grave
 # mais aussi fortement liees entre elles. "toutes" sert de point de comparaison.
@@ -278,10 +289,49 @@ def agreger_graines(resultats):
     ).reset_index(drop=True)
 
 
+def predire(X_app, y_app, X_test, k=K_RETENU, distance=DISTANCE_RETENUE, seuil=SEUIL_RETENU):
+    """Predit la gravite de X_test a partir de tout l'apprentissage.
+
+    Un accident est predit grave (1) si la part de graves parmi ses K voisins
+    atteint le seuil, comme dans la validation croisee. Renvoie un DataFrame
+    num_acc, prediction (l'index de X_test contient les num_acc).
+    """
+    voisins = NearestNeighbors(n_neighbors=k, metric=distance, n_jobs=-1)
+    voisins.fit(X_app.astype(np.float32))
+    indices_voisins = voisins.kneighbors(X_test.astype(np.float32), return_distance=False)
+    part_graves = y_app.to_numpy()[indices_voisins].mean(axis=1)
+    return pd.DataFrame({"num_acc": X_test.index, "prediction": (part_graves >= seuil).astype(int)})
+
+
+def generer_predictions(sortie):
+    """Predit le jeu de test avec le reglage retenu, ecrit le CSV et affiche les durees."""
+    debut = time.perf_counter()
+    print("Chargement de la table d'analyse commune...")
+    ta = table_analyse()
+    colonnes = colonnes_pour_variables(ta.X_app, LISTES_VARIABLES[VARIABLES_RETENUES])
+    print(
+        f"KNN : K = {K_RETENU}, distance {DISTANCE_RETENUE}, seuil {SEUIL_RETENU:.2f}, "
+        f"variables : {VARIABLES_RETENUES} ({len(colonnes)} colonnes encodees)\n"
+        f"Apprentissage : {len(ta.X_app)} accidents, test : {len(ta.X_test)} accidents",
+        flush=True,
+    )
+
+    debut_knn = time.perf_counter()
+    predictions = predire(ta.X_app[colonnes], ta.y_app, ta.X_test[colonnes])
+    duree_knn = time.perf_counter() - debut_knn
+
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    predictions.to_csv(sortie, index=False)
+    print(f"Accidents predits graves : {predictions['prediction'].mean():.2%}")
+    print(f"Temps d'execution du KNN : {duree_knn:.1f} s")
+    print(f"Temps total (avec chargement) : {time.perf_counter() - debut:.1f} s")
+    print(f"Predictions : {sortie}")
+
+
 def main():
     # Les options permettent de reduire la grille ou de faire un essai cible.
     parser = argparse.ArgumentParser(
-        description="Recherche les parametres du KNN par validation croisee."
+        description="Recherche les parametres du KNN, ou predit le jeu de test (--predire)."
     )
     parser.add_argument(
         "--echantillons",
@@ -321,8 +371,18 @@ def main():
         default=[GRAINE],
         help="graines de l'echantillon et des plis (le jeu de test reste inchange)",
     )
-    parser.add_argument("--sortie", type=Path, default=SORTIE_DEFAUT)
+    parser.add_argument(
+        "--predire",
+        action="store_true",
+        help="predit le jeu de test avec le reglage retenu, sans lancer de recherche",
+    )
+    parser.add_argument("--sortie", type=Path, help="chemin du CSV de sortie")
     args = parser.parse_args()
+
+    if args.predire:
+        generer_predictions(args.sortie or SORTIE_PREDICTIONS)
+        return
+    args.sortie = args.sortie or SORTIE_DEFAUT
 
     # Eviter de lancer une CV invalide ou un seuil hors de l'intervalle des votes.
     if args.folds < 2:
