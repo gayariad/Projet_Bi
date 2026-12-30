@@ -370,7 +370,7 @@ GROUP BY
     v.libelle_choc_en;
 
 
--- Doner l'accès lecture pour la partie Power BI:
+-- Donner l'accès lecture pour la partie Power BI:
 DO $$
 BEGIN
     IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname = 'lecture') THEN
