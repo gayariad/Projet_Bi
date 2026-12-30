@@ -19,7 +19,7 @@ GRAINE_CV = 42
 
 # Grille d'hyperparamètres pour la recherche par grille
 GRILLE = {
-    "arbre__criterion": ["gini"],
+    "arbre__criterion": ["gini", "entropy"],
     "arbre__max_depth": [10, 15, 20, None],
     "arbre__min_samples_leaf": [100, 200, 300, 400, 500],
 }
@@ -125,7 +125,7 @@ def main():
     (SORTIES / "meilleurs_parametres.json").write_text(
         json.dumps(resume, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print("\nMétriques :", metriques)
+    print("Métriques :", metriques)
 
 
 if __name__ == "__main__":
