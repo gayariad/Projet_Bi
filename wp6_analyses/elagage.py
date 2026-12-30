@@ -1,4 +1,4 @@
-"""WP6 - Tâche 3 : élagage de l'arbre de décision
+"""WP6 - Tâche 3 (partie 2) : élagage de l'arbre de décision
 
 On compare l'arbre de la tâche 2 à un arbre complet qu'on élague avec ccp_alpha.
 Seules les données d'apprentissage sont utilisées, pas le jeu de test.

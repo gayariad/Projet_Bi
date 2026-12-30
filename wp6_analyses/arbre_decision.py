@@ -1,14 +1,17 @@
-"""WP6 - Tâche 3 : arbre de décision et recherche par grille
+"""WP6 - Tâche 3 (partie 1) : arbre de décision et recherche par grille
 """
 
 import argparse
-from pathlib import Path
 import time
+import json
+from pathlib import Path
 import pandas as pd
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict
+from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
-from wp6_analyses.reequilibrage import charger_apprentissage, encodeur
+
+from wp6_analyses.reequilibrage import charger_apprentissage, encodeur, meilleur_seuil
 
 SORTIES = Path(__file__).resolve().parent / "sorties"
 N_FOLDS = 5
@@ -17,9 +20,10 @@ GRAINE_CV = 42
 # Grille d'hyperparamètres pour la recherche par grille
 GRILLE = {
     "arbre__criterion": ["gini"],
-    "arbre__max_depth": [5, 10, 15, 20, None],
-    "arbre__min_samples_leaf": [25, 50, 100, 200],
+    "arbre__max_depth": [10, 15, 20, None],
+    "arbre__min_samples_leaf": [100, 200, 300, 400, 500],
 }
+
 
 # Fonction pour lancer la recherche par grille
 def lancer_grille(X, y, cv):
@@ -50,6 +54,21 @@ def lancer_grille(X, y, cv):
     recherche.fit(X, y)
     duree = time.time() - debut
     return recherche, duree
+
+
+def evaluer_meilleur_modele(modele, X, y, cv):
+    """Calcule le seuil optimal et les métriques du meilleur modèle"""
+    # Basé uniquement sur les folds de validation croisée
+    proba = cross_val_predict(modele, X, y, cv=cv, method="predict_proba", n_jobs=4)[:, 1]
+    seuil = meilleur_seuil(y, proba)
+    pred = (proba >= seuil).astype(int)
+    return {
+        "seuil_optimal": round(seuil, 4),
+        "rappel": round(float(recall_score(y, pred)), 4),
+        "precision": round(float(precision_score(y, pred)), 4),
+        "f1": round(float(f1_score(y, pred)), 4),
+        "pr_auc": round(float(average_precision_score(y, proba)), 4),
+    }
 
 
 def main():
@@ -92,8 +111,21 @@ def main():
 
     print(f"\nRecherche terminée en {duree:.1f} s")
     print("Meilleurs hyperparamètres :", recherche.best_params_)
-    print("\nTop 5 de la grille :")
-    print(resultats.head(5).to_string(index=False))
+
+    # Évaluation du meilleur modèle et export pour l'élagage
+    metriques = evaluer_meilleur_modele(recherche.best_estimator_, X, y, cv)
+    meilleurs_params = {
+        k.replace("arbre__", ""): v for k, v in recherche.best_params_.items()
+    }
+    resume = {
+        "meilleurs_parametres": meilleurs_params,
+        "metriques_cv": metriques,
+        "temps_grille_s": round(duree, 1),
+    }
+    (SORTIES / "meilleurs_parametres.json").write_text(
+        json.dumps(resume, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print("\nMétriques :", metriques)
 
 
 if __name__ == "__main__":
