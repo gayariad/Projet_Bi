@@ -1,4 +1,8 @@
 """WP6 - Tâche 3 (partie 1) : arbre de décision et recherche par grille
+
+Entraîne un arbre de décision sur les données d'apprentissage via une recherche par grille optimisée sur le PR-AUC.
+Le script évalue ensuite le meilleur modèle en ajustant le seuil de décision pour maximiser le F1-score.
+Enfin il exporte le détail des combinaisons testées et les meilleurs hyperparamètres pour l'élagage.
 """
 
 import argparse
@@ -114,9 +118,7 @@ def main():
 
     # Évaluation du meilleur modèle et export pour l'élagage
     metriques = evaluer_meilleur_modele(recherche.best_estimator_, X, y, cv)
-    meilleurs_params = {
-        k.replace("arbre__", ""): v for k, v in recherche.best_params_.items()
-    }
+    meilleurs_params = {k.replace("arbre__", ""): v for k, v in recherche.best_params_.items()}
     resume = {
         "meilleurs_parametres": meilleurs_params,
         "metriques_cv": metriques,
